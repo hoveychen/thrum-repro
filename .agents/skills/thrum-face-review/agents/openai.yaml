@@ -1,0 +1,4 @@
+interface:
+  display_name: "Thrum face review"
+  short_description: "Review uncertain face captures and fitted motion"
+  default_prompt: "Use $thrum-face-review to inspect the flagged views for my Thrum subject and check the resulting facial motion."

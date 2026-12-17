@@ -1,0 +1,34 @@
+{
+  "target": {
+    "images": {
+      "front": "face.jpg",
+      "left": "west.jpg",
+      "back": "back.jpg",
+      "right": "east.jpg"
+    },
+    "config": {
+      "family": "hd",
+      "model_version": "v3.5-20261108",
+      "face_limit": 1000000,
+      "geometry_quality": "standard",
+      "texture": true,
+      "pbr": true,
+      "delight": true,
+      "texture_quality": "detailed"
+    }
+  },
+  "retexture": {
+    "images": {
+      "front": "scan/face.jpg",
+      "left": "scan/west.jpg",
+      "back": "scan/back.jpg",
+      "right": "scan/east.jpg"
+    },
+    "config": {
+      "delight": true,
+      "texture_quality": "detailed",
+      "texture_alignment": "geometry",
+      "texture_seed": 39152
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "thrum-character-lab",
+  "version": "1.0.0",
+  "type":"module",
+  "private":true,
+  "license":"MIT",
+  "scripts":{
+    "dev":"vite web --host 127.0.0.1",
+    "build":"vite build web",
+    "preview":"vite preview web --host 127.0.0.1",
+    "test":"node --test tests/*.test.mjs"
+  },
+  "dependencies":{"three":"0.184.0"},
+  "devDependencies":{"vite":"^8.0.0","gltf-validator":"2.0.0-dev.3.10"}
+}

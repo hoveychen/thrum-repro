@@ -1,0 +1,6 @@
+{
+  "subjects": [
+    {"id": "june", "image": "portraits/june.png"},
+    {"id": "kit", "image": "portraits/kit.png"}
+  ]
+}

@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111717">
+<title>Thrum — Facial performance</title>
+<link rel="icon" href="/mark.svg">
+<link rel="stylesheet" href="/style.css">
+<script>if(new URLSearchParams(location.search).has('test'))document.documentElement.classList.add('test')</script>
+</head>
+<body>
+<svg id="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="play" viewBox="0 0 24 24"><path d="M7 4l12 8-12 8Z" fill="currentColor"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="3.5"/></symbol>
+  <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.3"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+  <symbol id="orbit" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.8"/><path d="M5 16C-5 12 4 6 13 7s11 6 6 8c-3 2-7 2-10 2m3-2-3 2 3 2"/></symbol>
+  <symbol id="expand" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6M4 14v6h6m4 0h6v-6"/></symbol>
+  <symbol id="photo" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 17l6-6 4 4 3-3 5 5"/><circle cx="15" cy="9" r="1"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="camera" viewBox="0 0 24 24"><path d="M3 7h5l1.5-2h5L16 7h5v12H3Z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+  <symbol id="instrument" viewBox="0 0 24 24"><path d="M5 4v6m0 4v6M12 4v9m0 4v3M19 4v2m0 4v10"/><circle cx="5" cy="12" r="2"/><circle cx="12" cy="15" r="2"/><circle cx="19" cy="8" r="2"/></symbol>
+  <symbol id="redo" viewBox="0 0 24 24"><path d="M5 10a7.5 7.5 0 1 1 1 6M5 5v5h5"/></symbol>
+  <symbol id="layers" viewBox="0 0 24 24"><path d="M2 8l10-5 10 5-10 5L2 8Zm0 4 10 5 10-5M2 16l10 5 10-5"/></symbol>
+</svg>
+<canvas aria-label="Interactive 3D character. Drag to orbit, scroll to zoom, right-drag to pan."></canvas>
+<div id="ui">
+<div id="wipe" hidden>
+  <div id="wipeLabels"><span id="studyName"></span><select id="rightSide" aria-label="Right side albedo" title="Right side albedo"></select></div>
+  <div id="wipeTrack" role="slider" aria-orientation="horizontal" aria-label="Albedo comparison divider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" tabindex="0">
+    <svg viewBox="0 0 32 19"><path d="M11 5 6 9.5l5 4.5M21 5l5 4.5-5 4.5"/></svg>
+  </div>
+</div>
+<header>
+  <div class="brand"><img src="/mark.svg" alt="" width="34"><b>THRUM</b><span>Facial performance</span></div>
+  <nav id="cast" aria-label="Subject"></nav>
+  <div class="utilities">
+    <span class="meter"><i></i><output id="fps">—</output> FPS</span>
+    <button id="compare" title="Show the 2D reference (R)"><svg><use href="#photo"/></svg><span>Reference</span></button>
+    <button id="fitButton" title="Inspect character fit (F)" aria-haspopup="dialog" aria-keyshortcuts="F" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5M8 9v1m8-1v1m-4-1v4m-3 2q3 2 6 0"/></svg><span>Fit</span></button>
+    <button id="makingOf" title="Open the making of (P)" aria-haspopup="dialog" aria-keyshortcuts="P"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 4v16M18 4v16M2 9h4M2 15h4M18 9h4M18 15h4"/></svg>Making of</button>
+    <button id="fullscreen" title="Toggle full screen" aria-label="Toggle full screen"><svg><use href="#expand"/></svg></button>
+  </div>
+</header>
+<div id="title">
+  <div class="eyebrow" id="subjectNo"></div>
+  <h1 id="subject"></h1>
+  <p id="subtitle"></p>
+</div>
+<aside aria-label="Character controls" id="panel">
+  <section>
+    <div class="tabs" id="tools">
+      <button data-tool="motion" class="selected">Motion</button>
+      <button data-tool="shapes">ARKit <small>52</small></button>
+    </div>
+    <div id="motion">
+      <div id="clips" class="pad"></div>
+      <div class="playback">
+        <button id="run" title="Play or pause (space)" aria-label="Pause"><svg><use href="#pause"/></svg></button>
+        <div class="timing">
+          <div class="line"><strong id="action">Idle</strong><output id="seconds"></output></div>
+          <input type="range" min="0" max="1" value="0" step=".0001" id="time" aria-label="Seek through animation">
+        </div>
+        <select id="rate" title="Playback speed" aria-label="Playback speed"><option value=".25">¼×</option><option value=".5">½×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+      </div>
+      <label class="bar">Strength<input type="range" min="0" max="1" step=".01" value="1" id="amount"><output for="amount">100%</output></label>
+      <label class="switch">Head motion<input id="move" type="checkbox" checked><i></i></label>
+    </div>
+    <div id="shapes" hidden>
+      <div class="shape-top"><input placeholder="Find a blendshape" id="search" type="search" aria-label="Search blendshapes"><button id="neutral" title="Reset all blendshapes"><svg><use href="#redo"/></svg>Reset</button></div>
+      <div id="mix"></div>
+    </div>
+  </section>
+  <section>
+    <div class="line"><h2><svg><use href="#layers"/></svg>Skin detail</h2><label class="switch" title="Toggle dynamic wrinkles (W)"><input aria-label="Dynamic wrinkles" type="checkbox" id="creases" checked><i></i></label></div>
+    <div class="regions">
+      <div style="--zone:#fa906e"><span>Furrow</span><meter max="1" value="0"></meter></div>
+      <div style="--zone:#73debe"><span>Eyes</span><meter max="1" value="0"></meter></div>
+      <div style="--zone:#70b4ff"><span>Brow</span><meter max="1" value="0"></meter></div>
+      <div style="--zone:#d699f5"><span>Smile</span><meter max="1" value="0"></meter></div>
+    </div>
+  </section>
+  <section>
+    <div class="line"><h2><svg><use href="#sun"/></svg>Lighting</h2><select id="lights" aria-label="Lighting style"><option>Capture</option><option>Studio</option><option>Raking</option><option>Soft</option><option>Study</option></select></div>
+    <div class="bar light"><button title="Orbit lights (L)" id="rotate" aria-pressed="false" aria-label="Orbit lights"><svg><use href="#orbit"/></svg></button><input id="azimuth" type="range" min="-180" max="180" value="0" step=".1" aria-label="Light rotation"><output id="degrees">0°</output></div>
+  </section>
+  <section>
+    <div class="line"><h2><svg><use href="#instrument"/></svg>Inspect</h2><button id="reset" title="Restore initial camera, playback and lighting"><svg><use href="#redo"/></svg>Reset</button></div>
+    <div class="line study">
+      <label for="surface" title="Change just the head color map. Press T to compare with the combined skin.">Albedo</label>
+      <select id="surface" aria-label="Head albedo source">
+        <option value="combined">Combined</option>
+        <option value="original">Original</option>
+        <option value="direct">Nano · UV</option>
+        <option value="views">Nano · 6 views</option>
+        <option value="first">Tripo · First</option>
+        <option value="tripo">Tripo · New views</option>
+      </select>
+      <label class="switch">Hair<input id="groom" type="checkbox"><i></i></label>
+    </div>
+    <div id="hairTools" hidden>
+      <div class="line"><select id="hairStyle" aria-label="Hairstyle"></select><small id="hairCost" title="Hair triangles including visible instanced fibres"></small></div>
+      <div class="line">
+        <label title="Draw each individual strand at full detail" class="switch">Strands<input id="hairFibres" type="checkbox" checked><i></i></label>
+        <button id="hairDetail" title="Load the highest detail head and individual hair strands" hidden>Full detail · LOD 0</button>
+        <label class="switch">Inertia<input id="hairFollow" type="checkbox" checked><i></i></label>
+      </div>
+      <div class="line"><div id="ears" aria-label="Groom cameras"><button data-key="LeftEar">Left ear</button><button data-key="RightEar">Right ear</button><button data-key="Crown" title="Look down at the back of the part">Crown</button></div><label class="switch" title="Show attachment points on the moving scalp">Roots<input id="hairRoots" type="checkbox"><i></i></label></div>
+      <div class="line"><div id="hairClose" aria-label="Loose hair cameras"><button data-key="Temple">Temple</button><button data-key="Nape">Nape</button><button data-key="Gather" hidden title="Look straight at the gathered hair">Tie</button></div>
+        <label class="switch" title="Highlight strands fitted to separate strokes in the reference" hidden>Traces<input id="hairTraces" type="checkbox"><i></i></label>
+      </div>
+      <div class="line" id="rootOptions" hidden><label for="hairRootKind">Attachments</label>
+        <select id="hairRootKind">
+          <option value="strands">Strand roots</option>
+          <option value="guides">Guide roots</option>
+          <option value="cards">Card pins</option>
+        </select>
+      </div>
+      <label class="bar">Wind<input id="hairWind" type="range" min="-1" max="1" step=".01" value=".42"><output for="hairWind">42%</output></label>
+      <label class="bar">Length<input id="hairCut" type="range" min=".15" max="1" step=".01" value="1"><output for="hairCut">100%</output></label>
+    </div>
+    <div class="line" id="resolution">
+       <select id="level" aria-label="Mesh detail level" title="Mesh detail and triangle count"></select>
+       <button id="splitToggle" aria-pressed="false" title="Compare albedo maps on the same face (S)"><svg viewBox="0 0 18 18"><path d="M6 3H2v12h4M12 3h4v12h-4M9 1v16"/></svg>Split view</button>
+    </div>
+    <small id="sampleStatus" role="status" hidden></small>
+    <div id="views" class="pad"></div>
+  </section>
+</aside>
+<div id="reference" hidden>
+  <div class="line"><h2>2D reference</h2><button id="dismiss" aria-label="Close reference"><svg><use href="#close"/></svg></button></div>
+  <img alt="2D character reference">
+  <select id="sheet" aria-label="Reference image"><option value="concept">Concept</option><option value="front">Neutral</option><option value="obliqueLeft">Three-quarter left</option><option value="obliqueRight">Three-quarter right</option><option value="west">Profile left</option><option value="east">Profile right</option><option value="back">Rear</option><option value="closed">Closed lids</option><option value="compress">Compress</option><option value="stretch">Stretch</option></select>
+</div>
+<footer>
+  <nav id="shots" aria-label="Camera"><button id="turntable" aria-pressed="false" title="Orbit around the head (O)" aria-label="Orbit around head"><svg><use href="#orbit"/></svg>360°</button></nav>
+  <div class="hint">Drag to orbit<span>Scroll to zoom</span><span>Right-drag to pan</span><span>H to hide controls</span></div>
+</footer>
+<button id="mobile" title="Toggle controls" aria-label="Toggle controls"><svg><use href="#instrument"/></svg></button>
+</div>
+<button id="show" title="Show controls (H)" aria-label="Show controls"><svg><use href="#instrument"/></svg></button>
+<div id="loading" role="status"><img src="/mark.svg" alt="" width="42"><span>Loading performance</span><progress></progress></div>
+<script type="module" src="/main.js"></script>
+</body></html>

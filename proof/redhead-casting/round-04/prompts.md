@@ -1,0 +1,20 @@
+# Redhead casting, round 4
+
+Three independent text-only portraits from built-in imagegen. Source PNGs are unchanged.
+
+## [01](01.png)
+
+Use case: photorealistic-natural
+A candid photograph from a casting session, taken on color negative film in soft light by a white wall. A very pretty 26-year-old woman in a white T-shirt, looking into the lens with her head tipped just slightly to the right, a sweet half smile on her full pink lips and the beginning of a dimple. She has a distinctly short, wide, softly round face. Lovely full apple cheeks, a short little nose, a short distance from her lips to her small round chin, a continuous soft curve all the way around the lower cheeks and chin. Clear pale skin, flushed cheeks, a light dusting of freckles across her nose and forehead, no pimples. Striking green eyes under thick dark brown feathery brows. An airy, messy chin-length bob of bright natural ginger hair, one side tucked behind her ear and the other falling in a loose wave. No makeup, no jewelry. The light wraps around her from the right, catching little flyaways. A real, intimate moment, natural skin texture, quiet colors. Square head and shoulders composition, hair completely inside the picture with 8% margin above her head. 85mm lens. Unretouched. Avoid a pointed chin, sharp cheekbones or an elongated face.
+
+## [02](02.png)
+
+Use case: photorealistic-natural
+A candid, beautiful casting portrait on color negative film in soft light by an off-white wall. One very pretty 26-year-old woman in a white cotton T-shirt. Face straight on, eyes level, looking into the lens with a tender, barely-there smile, lips gently closed with a tiny dimple on one side. Her face has compact, softly rounded proportions, widest at the rosy apples of her cheeks. A short midface, a little nose with a softly lifted tip, a short U-shaped jaw and a small round chin. Luminous, slightly wide-set almond-shaped green eyes framed by full dark brown brows, softly arched. Especially full rose pink lips with a delicate Cupid's bow. Clear fair skin with fine pores and an irregular sprinkle of pale honey freckles on the bridge of her nose and cheekbones, no pimples. 
+Bright natural copper-red messy bob cut at her jaw, one side tucked behind her ear and the other falling in a rumpled wave, loose wisps. No makeup, no jewelry. Beautiful soft side light from a window out of frame on the right, with a bright wall bouncing light into the shadows. An intimate real moment. Subtle detail, natural color, skin and eyes in clear optical focus. Square head and shoulders composition, hair completely inside the picture with 8% margin above her head. 90mm lens. Unretouched.
+
+## [03](03.png)
+
+Use case: photorealistic-natural
+One square photo from an actor's casting session. A naturally beautiful 26 year old redheaded woman, looking straight at the camera and smiling very gently with her lips together. Her face is distinctly round and compact with an almost circular silhouette, full soft rosy cheeks that lift when she smiles, a short midface, a gentle broad curve from cheek to cheek around a little rounded chin. A small nose with a softly upturned tip, wide-set clear leaf green eyes under dark, full, feathered brows, long fine natural lashes, soft full pink lips with a pretty cupid's bow. A hint of a dimple on one cheek. A delicate scatter of little tawny freckles across clear fair skin, slightly darker on her nose, very faint on the forehead. No pimples. 
+A bright copper ginger jaw-length messy bob, off-center tousled part, softly waving away from the face on both sides, stray strands and fine flyaways in the light. Both cheeks and eyes completely visible. White cotton tee, no jewelry. Bare skin, the light just picking up the fine pores on her nose and the little creases under her eyes. An unretouched intimate photograph, light from a broad window on the right, soft reflected light on the left. Matte ivory wall. Realistic color and contrast. 90mm lens at eye level, centered straight-on head and shoulders composition, whole head in frame with a narrow margin above her hair.

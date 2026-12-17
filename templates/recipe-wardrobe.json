@@ -1,0 +1,17 @@
+{
+  "faceOnly": false,
+  "name": "New subject",
+  "role": "Portrait",
+  "frame": "female",
+  "ageYears": 36,
+  "age": 0.26,
+  "height": 1.71,
+  "athletic": 0.23,
+  "macro": {
+    "african": 0.33,
+    "asian": 0.33,
+    "caucasian": 0.34
+  },
+  "pupilSpanMm": 62.5,
+  "style": "curls"
+}

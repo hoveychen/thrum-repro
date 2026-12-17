@@ -1,0 +1,25 @@
+{
+  "faceOnly": true,
+  "name": "New subject",
+  "role": "Portrait",
+  "frame": "female",
+  "ageYears": 36,
+  "age": 0.26,
+  "height": 1.71,
+  "athletic": 0.23,
+  "macro": {"african": 0.33, "asian": 0.33, "caucasian": 0.34},
+  "pupilSpanMm": 62.5,
+  "style": "curls",
+  "dentition": {
+    "notes": "Preserve the visible spacing, wear and pigmentation of the smile.",
+    "seed": 137,
+    "archWidth": 1.09,
+    "gap": 0.1,
+    "recess": 8.6,
+    "upperEdge": -2.54,
+    "lowerEdge": 0.2,
+    "jawAngle": 0.31,
+    "jawGlide": 1.0,
+    "adjust": {}
+  }
+}

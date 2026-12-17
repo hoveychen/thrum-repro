@@ -1,0 +1,24 @@
+.env
+.env.*
+!.env.example
+.venv/
+.DS_Store
+node_modules/
+__pycache__/
+.cache/
+*.blend[0-9]
+
+web/dist/
+*.part
+
+exports/*.zip
+
+# Local captures, generated assets and review files
+/0
+/sources/
+/exports/
+/web/public/characters/
+/proof/**/*
+!/proof/**/
+!/proof/**/*.md
+!/proof/60-photographic/cast.jpg

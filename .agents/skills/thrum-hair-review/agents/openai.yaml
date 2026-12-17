@@ -1,0 +1,4 @@
+interface:
+  display_name: "Thrum hair review"
+  short_description: "Review fitted hairlines, groom motion and clipping"
+  default_prompt: "Use $thrum-hair-review to compare my character’s hairline, ear fit and moving groom with the source studies."

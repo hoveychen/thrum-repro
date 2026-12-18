@@ -1,27 +1,32 @@
 # Thrum Characters
 
-We’re building Thrum Characters to supply animated characters for [Thrum](https://github.com/ryannel/Thrum), our Rust 3D game engine. The current focus is the head. Starting from a single portrait, the pipeline builds a facial rig, textures and optional hair. A browser viewer lets artists compare expressions and inspect the result before bringing it into the engine.
+I’m building [Thrum](https://github.com/ryannel/Thrum), a 3D game engine in Rust, and I need characters to put in it. How far could I get with a single portrait and no sculpting? That’s what I’m trying to find out here.
 
-![Ivar, Mara, Ren and Orla in the character viewer](proof/60-photographic/cast.jpg)
+<img src="docs/images/orla-turn.jpg" width="49%" alt="Orla in three-quarter view, with light catching the loose curls beside her cheek"> <img src="docs/images/orla-smile.jpg" width="49%" alt="Orla smiling at the camera, with raised cheeks and creases under her eyes">
 
-*Ivar, Mara, Ren and Orla share 52 facial controls. Apply the same smile to two characters in the viewer to see how each face moves.*
+*Orla, two frames from the real-time viewer. The first is from a turntable. The second catches her mid-smile.*
 
-## How characters reach Thrum
+**[Try the characters in your browser and read how I made them](https://ryannel.dev/projects/thrum-characters/)**
 
-The intended handoff to Thrum is a **glTF 2.0** asset. This repository handles character creation, export and review. Engine integration is still a separate step.
+## From a portrait to a performance
 
-| Stage | What you get |
-| --- | --- |
-| Capture | Additional views and expression studies generated from the portrait. Save these inputs to repeat the build offline. |
-| Fit and animate | A shared face mesh fitted to the character’s features, with a moving jaw, eyes and expression controls. |
-| Export | `exports/<id>/face.glb` contains the animated head, textures and clips. Open `face.blend` for further editing in Blender. |
-| Review | The local viewer shows three levels of detail and lets you compare the animated face with the capture images. |
+A portrait tells me very little about the shape of an ear hidden behind hair, or what happens to someone’s cheeks when they laugh. I use Nano Banana to generate extra views and expressions, and Tripo Studio to get a first pass at the 3D shape. Those views are guesses. Turning the head and watching it move is how I find out where they disagree.
+
+I fit the same mesh to each face, then project the skin onto it and attach the hair to the scalp. Every rig has 52 facial controls. That gives me a useful test. I can play the same animation on different faces and see whether each person still looks like themselves.
+
+<img src="docs/images/ivar-smile.jpg" width="32%" alt="Ivar smiling in a mustard jacket"> <img src="docs/images/mara-smile.jpg" width="32%" alt="Mara smiling beneath a dark curly bob"> <img src="docs/images/ren-smile.jpg" width="32%" alt="Close-up of Ren smiling">
+
+*Ivar, Mara and Ren at the same frame of the same performance. Look at how the lower eyelids lift and the corners of each mouth pull back.*
+
+## Where Thrum fits in
+
+I’m working on heads first. The pipeline exports an animated head as a **glTF 2.0** file at `exports/<id>/face.glb` and an editable Blender project at `exports/<id>/face.blend`. The images above come from the browser viewer. Bringing the full result into Thrum is still a separate step.
 
 The GLB carries joint and facial animation. To match the viewer’s dynamic wrinkles, eye reflections, skin lighting and hair motion, an engine also needs the companion data and equivalent rendering and simulation code. See the [integration notes](docs/faces.md) and [hair guide](docs/hair.md).
 
 ## Getting started
 
-The public checkout includes the tools, templates and viewer source. **The example captures and built characters are separate.** The preview above shows a local build. The viewer links below work after you build the corresponding characters and start the local server.
+The public checkout includes the tools, templates and viewer source. **The example captures and built characters are separate.** The localhost links below work after you build the corresponding characters and start the local server.
 
 - **Have a portrait?** Install the tools below and [plan a character](#create-a-character) for free. Running the capture plan uses paid services.
 - **Have saved captures?** [Rebuild offline](#rebuild-from-local-captures) without contacting the providers.
@@ -92,7 +97,9 @@ Drag to orbit, scroll to zoom, or use the camera rail. Pause in **Speech** to ex
 
 Use `?c=orla`, `?c=ren`, `?c=ivar` or `?c=mara`, `shot=Portrait`, `Face`, `Eyes`, `Brow`, `Mouth`, `Profile` or `Rear`, `lod=0` through `2`, and `lens=110` (millimetres, 24 mm vertical gate). Named albedo values are `combined`, `original`, `direct`, `views`, `first` and `tripo`. Use `npm run build` to assemble **web/dist** for serving over HTTP from a site root. The static viewer has no API or credential dependency.
 
-### Local example studies
+<details>
+<summary>Local example scenes and development notes</summary>
+
 
 [Open Ren](http://127.0.0.1:5189/?c=ren&shot=Portrait) · [Compare a smile with the reference](http://127.0.0.1:5189/?c=ren&fit=match&study=full&frame=face) · [Compare two rigs in clay](http://127.0.0.1:5189/?c=ren&fit=match&study=full&compare=with-mara&material=Clay) · [Follow the bake](http://127.0.0.1:5189/?c=ren&process=projection) · [Test the backlight](http://127.0.0.1:5189/?c=ren&process=lighting) · [Examine lip shading](http://127.0.0.1:5189/?c=ren&process=lighting&plate=occlusion&pcValue=26) · [Check the F sound](http://127.0.0.1:5189/?c=ren&fit=match&study=F&frame=mouth)
 
@@ -103,6 +110,8 @@ Orla is the fourth example. Her selected text-only ImageGen portrait supplies th
 Ren tests a short, broad face, hooded eyes and a slightly uneven smile. She was initialized with the stock recipe and a new concept. Mara and Ivar are the earlier development characters, with authored recipes. Use the same-input comparison to tell a change in facial anatomy from a change in acting.
 
 [Four-character checkpoint](proof/60-photographic/README.md) · [Fifth character and beard study](proof/61-beard/README.md)
+
+</details>
 
 ## Hair
 
@@ -145,6 +154,8 @@ See the [build guide](docs/build.md), [texture experiment and integration notes]
 
 The [MIT licence](LICENSE) covers the original implementation. CC0 asset data and generated artwork have separate terms.
 
-## Scope of this pass
+## Current limits
 
-The default presentation concentrates on facial animation and the complete head texture. The 3D heads are reconstructions from synthetic evidence. Hidden geometry, teeth and expression detail require artistic choices. Screen-space and geometry tests cover defined views and pose samples. They cannot establish production sign-off, perfect identity, exact physical skin or unrestricted performance on other hardware. Dynamic wrinkles, lid shading, the corneal response and soft skin lighting need the included shader logic or a port. A stock glTF player can play the baked shape and joint curves. The delivered interchange format is glTF 2.0. Hair uses bounded secondary motion and a reference-pose clothing check. Each new outfit or animation still needs visual inspection. VRM conversion and wardrobe finishing remain outside this pass.
+I can check the fit against the captured views and test how the mesh moves through a set of poses. A single portrait still leaves plenty to interpret, especially the teeth, the back of the head and expressions I haven’t seen. I review those by eye. Hair motion also needs a fresh collision check whenever the outfit or animation changes.
+
+The current export focuses on the head and neck. Full wardrobes and VRM export are outside the current scope.

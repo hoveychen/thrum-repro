@@ -144,6 +144,11 @@ export function applyOral(shader,data,name){
         float interior=1.-smoothstep(-2.2,2.4,vMouth.z-m.z);
         float limits=1.-smoothstep(25.,37.,abs(vMouth.x));
         limits*=smoothstep(-34.,-23.,vMouth.z)*(1.-smoothstep(29.,36.,abs(vMouth.y)));
+        // Past the live commissure the sampled margins are held flat at the
+        // end point. When the corners draw in (pucker) that extension would
+        // shade bare cheek, so fade with distance beyond the current corner.
+        float corner=abs(vMouth.x<0.?lipTurn[0].x:lipTurn[5].x);
+        limits*=1.-smoothstep(4.,10.,abs(vMouth.x)-corner);
         float occlusion=(1.-smoothstep(.0,3.8,proximity))*interior*limits;
         vec3 lip=rollDistance(vMouth);
         float turn=1.-smoothstep(5.,12.,lip.z);

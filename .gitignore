@@ -22,3 +22,6 @@ exports/*.zip
 !/proof/**/
 !/proof/**/*.md
 !/proof/60-photographic/cast.jpg
+
+# Image and perception request queue
+/.bridge/

@@ -104,6 +104,12 @@ class Attachments:
         self.p=p
         i,j=np.nonzero(np.broadcast_to(~free[:,None],p.shape[:2]))
         ok=j>=1
+        # hug_hairline lays the first 35 mm of an edge guide on the skin.
+        # A measured tail anchored there leaves the mass at the hairline
+        # and hangs over bare forehead as a long, separate wisp.
+        from hair_anchors import border_distance
+        arc=np.cumsum(np.c_[np.zeros(len(p)),np.linalg.norm(np.diff(p,axis=1),axis=2)],axis=1)
+        ok&=~((border_distance(s,p[:,0])<12.)[i]&(arc[i,j]<35.))
         self.i,self.j=i[ok],j[ok]
         self.q=p[self.i,self.j]
         self.direction=unit(self.q-p[self.i,np.maximum(0,self.j-2)])
@@ -365,6 +371,22 @@ def profile_depth(path,span,views,masks):
     return layer[i]
 
 
+def over_pinna(s,q,depth=14.,count=3):
+    """True when a path hangs across the outer face of the ear.
+
+    The hair-only photographs contain no ear. A lock falling from the
+    temple in a profile can therefore be placed straight over the pinna,
+    where it hides the ear the portrait shows uncovered. Test the box of
+    the fitted ear on the side of the tip, within depth of its outer rim.
+    """
+    side=1. if q[-1,0]>0 else -1.
+    box=s.ears.bounds[int(side>0)]
+    x,y,z=np.asarray(q).T
+    inside=(x*side>abs(box[:,0]).max()-depth)&(y>box[0,1])&(y<box[1,1]-4.)
+    inside&=(z>box[0,2])&(z<box[1,2])
+    return int(inside.sum())>=count
+
+
 def fit_tails(s,p,data,views,observed,fine,free,stats,measurements=None,photos=()):
     """Continue existing guides where the photographs support distinct tips."""
     if not views:return
@@ -422,6 +444,7 @@ def fit_tails(s,p,data,views,observed,fine,free,stats,measurements=None,photos=(
         # actually the crossing of two independent locks.
         bend=unit(np.diff(q,axis=0))
         if (bend[1:]*bend[:-1]).sum(1).min()<-.42:return 'turn'
+        if over_pinna(s,q):return 'overEar'
         w=(ray.width*other.width)**.5 if pair else ray.width
         amount=round(w*1000./s.cfg['diameterUm']*(1.17 if pair else .75))
         amount=int(np.clip(amount,1,13 if pair else 4))

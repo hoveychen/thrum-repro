@@ -365,6 +365,8 @@ def groom(s,data,stats,tracks=None,views=None):
     layer=np.where(inner,rng.uniform(.18,.95,n),rng.uniform(.012,.19,n))
     depth=height*ramp(64.,24.,height)*ramp(-79.,-11.,p[:,:,1])
     p-=outward*(depth*layer[:,None])[...,None]
+    hug_hairline(s,p,border)
+    lower_hairline_band(s,p)
     p=gaussian_filter1d(p,.57,axis=1,mode='nearest')
     redistribute(p,data,~inner)
     from hair_wisps import fit_ears
@@ -418,6 +420,7 @@ def groom(s,data,stats,tracks=None,views=None):
     if views:
         from hair_nape import fit as fit_nape
         fit_nape(s,p,views,stats)
+    over_helix(s,p)
     p=s.clear(p,.4,rooted=True)
     if stats.get('surfaceFlow'):
         from hair_comb import relax_surface
@@ -464,6 +467,72 @@ def groom(s,data,stats,tracks=None,views=None):
     stats.update(method='multiview',samples=len(data),traces=len(source),surfaceGuides=int((~inner).sum()),
                  assignedTracks=len(np.unique(which)),approachMm=np.percentile(gap,[50,95,100]).round(2).tolist())
     return Locks(p,tri,weights,fine,fringe,phase,soft,observed,release)
+
+
+def hug_hairline(s,p,border):
+    """Lay the first few centimetres of a hairline guide back onto the skin.
+
+    A root at the edge of the growth region is assigned to the outermost
+    observed stroke, and the short bridge climbs straight to the height of
+    the reconstructed shell. Where that shell stands well off the temple,
+    the lifted roots read as a stepped ladder of separate highlights.
+    Real hair leaves the skin at a shallow angle, so remove the height
+    along the root section and release it further down the strand.
+    """
+    edge=ramp(12.,4.,border)
+    if not edge.any():return
+    arc=np.pad(np.cumsum(np.linalg.norm(np.diff(p,axis=1),axis=2),axis=1),((0,0),(1,0)))
+    outward=unit(p-s.center)
+    skin=s.surface(unit((p-s.center)/s.axes))
+    height=np.maximum(0,(outward*(p-skin)).sum(-1))
+    p-=outward*(height*edge[:,None]*ramp(35.,10.,arc))[...,None]
+
+
+def lower_hairline_band(s,p,keep=.35):
+    """Bring the layer passing over the hairline band down towards the skin.
+
+    hug_hairline lays only the root sections of the edge guides back on the
+    skin. Longer guides that merely pass over the band can still stand
+    7-14 mm off the temple. From an oblique front view the flattened,
+    parallel roots then show beneath that raised layer and their primary
+    highlights merge into one bright patch. Within 20 mm of the growth
+    boundary, fading out by 32 mm, keep only part of any height above 3 mm.
+    Behind the ear the band would also flatten the locks gathered into the
+    low bun and leave it with a flat lower edge, so it fades out from the
+    back of the ear to 30 mm behind it.
+    """
+    from hair_anchors import border_distance
+    distance=border_distance(s,p.reshape(-1,3)).reshape(p.shape[:2])
+    _,back,_,_=s.ears.at(p[...,0])
+    band=ramp(32.,20.,distance)*(distance>=0)*ramp(back-30.,back,p[...,2])
+    if not band.any():return
+    outward=unit(p-s.center)
+    skin=s.surface(unit((p-s.center)/s.axes))
+    height=np.maximum(0,(outward*(p-skin)).sum(-1))
+    p-=outward*(np.maximum(0,height-3.)*(1-keep)*band)[...,None]
+
+
+def over_helix(s,p):
+    """Carry the swept-back layer over the top of the ear, not along its rim.
+
+    The preset combs use hair_guides.over_ear for the same arch. Without it
+    a reconstructed temple guide can cross the ear below the helix, and the
+    collision pass then moves it sideways out of the pinna. Those strands
+    rest on the rim as a flat ledge with a hard lower edge. Points that lie
+    well below the helix belong to locks falling behind the ear; leave them.
+    """
+    x,y,z=p.transpose(2,0,1)
+    front,back,top,radius=s.ears.at(x[:,0,None])
+    u=(z-(.49*front+.51*back))/(.5*(front-back))
+    target=top+9.-9.2*u*u
+    extent=ramp(.57,.87,abs(x)/s.axes[0])*ramp(radius+26,radius+4,abs(x))
+    weight=extent*ramp(1.42,.97,abs(u))*ramp(top-36.,top-30.,y)*ramp(top-27.,top-8.,y[:,:1])
+    weight[:,:3]=0.
+    # A guide that still drops below the arch within the span of the ear
+    # hangs past the pinna. Raising only its upper section would leave the
+    # rest to fall vertically across the ear from the top of the arch.
+    weight[((abs(u)<1.)&(y<top-36.)).any(1)]=0.
+    y+=gaussian_filter1d(np.maximum(0.,target-y)*weight,1.56,axis=1)
 
 
 def redistribute(p,data,outer):

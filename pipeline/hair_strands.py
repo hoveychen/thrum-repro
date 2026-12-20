@@ -132,30 +132,48 @@ def tuft_opacity(g,data):
     return idx,1.-np.exp(-np.maximum(0.,thickness-.08))
 
 
-def write_strands(s,g,data,web):
-    """GPU texture records in head-local space. Only moving skin links travel over the wire."""
+def fibre_occlusion(s,g,data):
+    """Per-sample light transmittance of every fibre, quantised later into five bits.
+
+    Sample the occlusion at each fibre, not at its guide. The viewer reads
+    a low value as a fibre lying on other fibres and draws it opaque. A
+    follower spread to the outside of its clump, or below a guide that
+    runs inside the mass, would otherwise inherit the guide's shadow and
+    show as a dark, coarse brush at the nape and behind the ears.
+    """
     from hair_cards import transmittance
     p,ids=data.positions,data.ids
     n,m=p.shape[:2]
-    base=g.points
-    normal=s.normal(base)
-    ambient=transmittance(s,g,base,normal)
-    ambient=gaussian_filter1d(ambient,1.,axis=1)
+    value=np.empty((n,m))
+    gap=np.empty((n,m))
+    for i in range(0,n,4096):
+        q=p[i:i+4096].astype('f8')
+        value[i:i+4096]=gaussian_filter1d(transmittance(s,g,q,s.normal(q)),1.,axis=1)
+        gap[i:i+4096]=np.linalg.norm(q-s.surface(unit((q-s.center)/s.axes)),axis=2)
     affected,opacity=tuft_opacity(g,data)
     if len(affected):
-        ambient[affected]*=1.-.138*opacity
+        shade=np.ones((len(g.points),m))
+        shade[affected]=1.-.138*opacity
+        shade=shade[ids]
+        # A separated curl has already left its parent's tuft.
+        shade[data.loose]=1.
+        value*=shade
+    # A fibre resting on the skin has nothing underneath it. Where it is
+    # also mostly exposed, keep the subpixel coverage of an isolated strand.
+    value[(gap<2.5)&(value>=.9)]=1.
+    return value
+
+
+def write_strands(s,g,data,web):
+    """GPU texture records in head-local space. Only moving skin links travel over the wire."""
+    p,ids=data.positions,data.ids
+    n,m=p.shape[:2]
+    value=fibre_occlusion(s,g,data)
     tex=np.empty((n,m,4),'<u2')
     tex[:,:,:3]=encode(p,data.lower,data.step)
     # Round down so the motion stays inside the verified envelope.
     amp=data.limits*g.soft[ids,None]*np.linspace(0,1,m)**2.15
     tex[:,:,3]=np.floor(amp*768).clip(0,1023).astype('<u2')
-    value=ambient[ids]
-    loose=data.loose
-    if len(loose):
-        # A separated curl usually sees more light than its parent
-        # inside the groom. Use its own location for these samples.
-        extra=transmittance(s,g,p[loose],s.normal(p[loose]))
-        value[loose]=gaussian_filter1d(extra,1.,axis=1)
     tex[:,:,3]|=np.rint(value*31.).clip(0,31).astype('<u2')<<10
     live=data.links[:,:,1:].any(-1)
     tex[:,:,3]|=live.astype('<u2')<<15

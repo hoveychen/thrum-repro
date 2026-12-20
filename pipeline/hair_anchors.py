@@ -83,6 +83,13 @@ def layout(s,g):
     # separated short sideburns should never drive a far-away root.
     scale=2.1*np.sqrt(3000./len(g.points))
     weight=np.exp(-.5*((dist-dist[:,:1])/scale)**2)*count[near]
+    # A short guide is a stub: a broken edge hair or an interior layer that
+    # ends early. Under longer hair its followers stay hidden. At an exposed
+    # hairline a patch of identical short copies reads as a stiff brush, so
+    # edge roots follow a longer neighbour wherever one is available.
+    length=np.linalg.norm(np.diff(g.points,axis=1),axis=2).sum(1)
+    exposed=ramp(24.,10.,border_distance(s,roots))
+    weight*=1.-.995*ramp(55.,25.,length)[near]*exposed[:,None]
     if g.observed.any():
         # A long shift can drag a child of a swept guide across the ear.
         # Keep the nearest fallback on very sparse user-selected grooms.

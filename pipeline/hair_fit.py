@@ -257,14 +257,20 @@ class Scalp:
 
     def density(self,p):
         """Thin the lower temple into a few soft hairs instead of a uniform patch."""
-        front,_,top,_=self.ears.at(p[...,0])
+        front,back,top,_=self.ears.at(p[...,0])
         temple=ramp(-10.,5.,p[...,2]-front)*ramp(40.,22.,p[...,2]-front)
         temple*=ramp(.44,.8,abs(p[...,0])/self.axes[0])
         body=1.-.77*temple*ramp(top+18.,top-18.,p[...,1])
         # Vary density across a band of roots. A full dark lock on every
         # outer follicle makes the mask boundary visible as a hard line.
         depth=sample(self.growth,self.chart(unit((p-self.center)/self.axes)))
-        density=body*(.42+.58*ramp(.05,6.6,depth))
+        density=.42+.58*ramp(.05,6.6,depth)
+        # Behind the ear and at the nape the outer roots point the same way.
+        # At 42% density they start together on one line, a comb with skin
+        # between the teeth. Feather further there. The front hairline
+        # keeps its edge.
+        behind=ramp(back+4.,back-8.,p[...,2])*ramp(top+12.,top-4.,p[...,1])
+        density=body*((1-behind)*density+behind*(.08+.92*ramp(.05,12.,depth)))
         if self.cfg['volume']:
             from hair_forehead import density_factor
             density*=density_factor(self,p)

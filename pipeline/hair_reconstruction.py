@@ -217,4 +217,13 @@ def refine_forehead(s,d,p,b,prior,angles):
     s.photo['observedForehead']=int(np.sum(confidence>.6))
     # Place the first sparse attachments slightly ahead of the fully dark edge.
     offset=s.cfg['hairlineMm']-1.6
-    return prior+confidence*(guess-prior-offset/np.mean(s.axes))
+    delta=confidence*(guess-prior-offset/np.mean(s.axes))
+    if len(angles)>2 and np.allclose(angles,-angles[::-1]):
+        # A hairline is close to bilaterally symmetric. A one-sided step in
+        # the portrait is usually a loose strand, head pose or the mask, and
+        # the gate above can admit it on one side only. Keep each correction
+        # within what the mirrored spoke also supports.
+        mirror=delta[::-1]
+        bound=np.where(delta*mirror>0,abs(mirror),0.)
+        delta=np.clip(delta,-bound,bound)
+    return prior+delta

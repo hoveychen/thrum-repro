@@ -10,7 +10,7 @@
 
 | 输入：一张肖像 | 输出：表情 | 输出：说话 |
 |:---:|:---:|:---:|
-| <img src="repro/img/preview-portrait.jpg" width="260" alt="输入肖像"> | <img src="repro/img/preview-reel.gif" width="260" alt="带头发的 vesd 依次做微笑、皱眉、说话、大笑等表情"> | <img src="repro/img/preview-speech.gif" width="260" alt="带头发的 vesd 在说话"> |
+| <img src="repro/img/preview-portrait.jpg" width="260" alt="输入肖像"> | <img src="repro/img/preview-reel.webp" width="260" alt="带头发的 vesd 依次做微笑、皱眉、说话、大笑等表情"> | <img src="repro/img/preview-speech.webp" width="260" alt="带头发的 vesd 在说话"> |
 
 ![中性、微笑、皱眉、说话、闭眼皱脸、大笑](repro/img/preview-expressions.jpg)
 

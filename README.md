@@ -8,13 +8,13 @@
 
 ## 成品预览
 
-| 输入：一张肖像 | 输出：表情（带头发） | 输出：说话（光头） |
+| 输入：一张肖像 | 输出：表情 | 输出：说话 |
 |:---:|:---:|:---:|
-| <img src="repro/img/preview-portrait.jpg" width="260" alt="输入肖像"> | <img src="repro/img/preview-reel.gif" width="260" alt="带头发的 vesd 依次做微笑、皱眉、说话、大笑等表情"> | <img src="repro/img/preview-speech.gif" width="260" alt="光头的 vesd 在说话"> |
+| <img src="repro/img/preview-portrait.jpg" width="260" alt="输入肖像"> | <img src="repro/img/preview-reel.gif" width="260" alt="带头发的 vesd 依次做微笑、皱眉、说话、大笑等表情"> | <img src="repro/img/preview-speech.gif" width="260" alt="带头发的 vesd 在说话"> |
 
 ![中性、微笑、皱眉、说话、闭眼皱脸、大笑](repro/img/preview-expressions.jpg)
 
-高清视频：[表情](https://github.com/hoveychen/thrum-repro/releases/download/vesd-v1/vesd-hair-reel.mp4) · [说话](https://github.com/hoveychen/thrum-repro/releases/download/vesd-v1/vesd-speech.mp4)。以上都是查看器的实时渲染画面。
+高清视频：[表情](https://github.com/hoveychen/thrum-repro/releases/download/vesd-v1/vesd-hair-reel.mp4) · [说话](https://github.com/hoveychen/thrum-repro/releases/download/vesd-v1/vesd-hair-speech.mp4)。以上都是查看器的实时渲染画面。
 
 ## 你想做什么？
 

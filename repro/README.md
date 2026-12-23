@@ -29,6 +29,7 @@
 | `hair.blend` | 带头发的 Blender 工程 |
 | `vesd-viewer.zip` | 查看器用的全部资源（LOD0–2、头发、贴图） |
 | `vesd-hair-reel.mp4` | 带头发的表情视频 |
+| `vesd-hair-speech.mp4` | 带头发的口型视频 |
 | `vesd-speech.mp4` | 光头的口型视频 |
 
 怎么查看、怎么导入、怎么做新角色，见[首页的使用说明](../README.md)。

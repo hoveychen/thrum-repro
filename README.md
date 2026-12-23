@@ -1,3 +1,7 @@
+> **This is a reproduction of [ryannel/thrum-characters](https://github.com/ryannel/thrum-characters) (MIT), not the original project.**
+> It runs the same pipeline with substitute services (gpt-image for Nano Banana, Pixal3D for Tripo Studio, Sapiens / Depth Pro / SegFormer for perception) and builds one character, `vesd`, from a fictional AI-generated portrait.
+> Results, known defects and the full write-up (Chinese) are in **[repro/](repro/README.md)**. Built models are on the [Releases page](https://github.com/hoveychen/thrum-repro/releases). Everything below is the upstream README.
+
 # Thrum Characters
 
 I’m building [Thrum](https://github.com/ryannel/Thrum), a 3D game engine in Rust, and I need characters to put in it. How far could I get with a single portrait and no sculpting? That’s what I’m trying to find out here.

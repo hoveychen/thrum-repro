@@ -6,7 +6,15 @@
 
 *English: a reproduction of ryannel/thrum-characters that turns one portrait into an animated real-time 3D head, using substitute services. The upstream English README is at the bottom of this page.*
 
-![浏览器查看器里的 vesd](repro/img/viewer.jpg)
+## 成品预览
+
+| 输入：一张肖像 | 输出：表情（带头发） | 输出：说话（光头） |
+|:---:|:---:|:---:|
+| <img src="repro/img/preview-portrait.jpg" width="260" alt="输入肖像"> | <img src="repro/img/preview-reel.gif" width="260" alt="带头发的 vesd 依次做微笑、皱眉、说话、大笑等表情"> | <img src="repro/img/preview-speech.gif" width="260" alt="光头的 vesd 在说话"> |
+
+![中性、微笑、皱眉、说话、闭眼皱脸、大笑](repro/img/preview-expressions.jpg)
+
+高清视频：[表情](https://github.com/hoveychen/thrum-repro/releases/download/vesd-v1/vesd-hair-reel.mp4) · [说话](https://github.com/hoveychen/thrum-repro/releases/download/vesd-v1/vesd-speech.mp4)。以上都是查看器的实时渲染画面。
 
 ## 你想做什么？
 
@@ -32,6 +40,8 @@ npm run dev -- --port 5189 --strictPort
 ```
 
 打开 <http://127.0.0.1:5189/?c=vesd&shot=Portrait&hair=1>。
+
+![浏览器查看器里的 vesd](repro/img/viewer.jpg)
 
 - 右侧 **Motion**：播放微笑、大笑、惊讶、说话等动画。
 - 右侧 **ARKit**：逐个拖动 52 个表情控制。

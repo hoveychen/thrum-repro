@@ -31,14 +31,7 @@
 | `vesd-hair-reel.mp4` | 带头发的表情视频 |
 | `vesd-speech.mp4` | 光头的口型视频 |
 
-在浏览器里看：
-
-```sh
-npm ci
-unzip vesd-viewer.zip -d web/public/characters
-npm run dev -- --port 5189 --strictPort
-# 打开 http://127.0.0.1:5189/?c=vesd&shot=Portrait
-```
+怎么查看、怎么导入、怎么做新角色，见[首页的使用说明](../README.md)。
 
 ## 文档
 
@@ -51,11 +44,6 @@ npm run dev -- --port 5189 --strictPort
 - `pixal3d/`：Pixal3D 的输入准备、推理、格式转换和校色脚本
 
 文档里的 `attempts/`、`review/`、`sources/` 路径指向当时的工作目录，那些过程数据没有收进本仓库。公开前去掉了主机名、本机路径、GPU 调度记录和部分出图重试细节，技术结论未改。
-
-## 复现的限制
-
-- 生图桥接只负责排队请求和落盘，出图要自己完成：`python pipeline/banana.py pending` 列出请求，`python pipeline/banana.py fulfil <dest> <img> --source <名字>` 落盘。设 `THRUM_IMAGE_PROVIDER=gemini` 可改回上游的直连方式。
-- `scripts/fleet_perception.py` 需要用 `THRUM_GPU_HOST` 指定 GPU 主机。默认用 `ssh` 执行；GPU 有调度器时，用 `THRUM_GPU_RUN` 换成它的命令前缀，可用 `{host}`、`{vram}` 占位。
 
 ## 许可
 

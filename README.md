@@ -1,6 +1,153 @@
-> **This is a reproduction of [ryannel/thrum-characters](https://github.com/ryannel/thrum-characters) (MIT), not the original project.**
-> It runs the same pipeline with substitute services (gpt-image for Nano Banana, Pixal3D for Tripo Studio, Sapiens / Depth Pro / SegFormer for perception) and builds one character, `vesd`, from a fictional AI-generated portrait.
-> Results, known defects and the full write-up (Chinese) are in **[repro/](repro/README.md)**. Built models are on the [Releases page](https://github.com/hoveychen/thrum-repro/releases). Everything below is the upstream README.
+# thrum-repro
+
+从一张正面肖像，做出能实时渲染、能做表情和说话的 3D 人头。
+
+这是 [ryannel/thrum-characters](https://github.com/ryannel/thrum-characters)（MIT）的复现：流程沿用上游，把它依赖的付费服务换成了 gpt-image、Pixal3D 和几个开源视觉模型，并做出了一个完整角色 `vesd`。肖像是 AI 生成的虚构人物。
+
+*English: a reproduction of ryannel/thrum-characters that turns one portrait into an animated real-time 3D head, using substitute services. The upstream English README is at the bottom of this page.*
+
+![浏览器查看器里的 vesd](repro/img/viewer.jpg)
+
+## 你想做什么？
+
+| 目的 | 需要 | 看哪里 |
+|---|---|---|
+| 在浏览器里看成品、玩表情 | Node.js | [用法一](#用法一在浏览器里看成品) |
+| 把人头放进自己的引擎或 Blender | 只要下载文件 | [用法二](#用法二把模型拿去用) |
+| 用自己的肖像做一个新角色 | Python 3.13、生图服务、NVIDIA GPU，以及不少耐心 | [用法三](#用法三用自己的肖像做新角色) |
+| 了解效果、缺陷和踩过的坑 | 无 | [repro/](repro/README.md) |
+
+## 用法一：在浏览器里看成品
+
+```sh
+git clone https://github.com/hoveychen/thrum-repro.git
+cd thrum-repro
+npm ci
+
+# 下载并解压角色资源（约 195 MB）
+curl -LO https://github.com/hoveychen/thrum-repro/releases/download/vesd-v1/vesd-viewer.zip
+unzip vesd-viewer.zip -d web/public/characters
+
+npm run dev -- --port 5189 --strictPort
+```
+
+打开 <http://127.0.0.1:5189/?c=vesd&shot=Portrait&hair=1>。
+
+- 右侧 **Motion**：播放微笑、大笑、惊讶、说话等动画。
+- 右侧 **ARKit**：逐个拖动 52 个表情控制。
+- 底部按钮切换机位；拖动旋转，滚轮缩放，按 `H` 隐藏面板。
+- **Hair** 开关头发，**Lighting** 换灯光。
+
+不需要账号，也不需要 Python。页面打开后没有角色，多半是资源没解压到位：应当存在 `web/public/characters/catalog.json`。
+
+## 用法二：把模型拿去用
+
+从 [Releases](https://github.com/hoveychen/thrum-repro/releases) 下载：
+
+| 文件 | 用途 |
+|---|---|
+| `face.glb` | 光头。标准 glTF 2.0，不依赖扩展，可导入支持 morph target 的引擎或工具 |
+| `face.blend` | 光头的 Blender 工程（用 Blender 5.3 保存） |
+| `hair.blend` | 带头发的 Blender 工程 |
+| `vesd-viewer.zip` | 查看器资源；头发网格是里面的 `vesd/hair/lod0.glb` 到 `lod2.glb` |
+
+`face.glb` 里有：
+
+- **表情控制**：morph target 使用 ARKit 命名，例如 `jawOpen`、`mouthSmileLeft`、`eyeBlinkRight`。脸、牙、舌、睫毛是分开的网格，**同名控制要在所有网格上一起设置**，否则张嘴时牙齿不会跟着动。名字以 `__` 开头的是修正形状，由查看器的代码驱动。
+- **动画**：12 段，`Idle`、`Blink`、`Smile`、`Frown`、`Speech`、`Compress`、`Stretch`、`Soft`、`Laugh`、`Surprise`、`Pucker`、`Reel`。
+
+直接导入后的观感会比查看器差一些：动态皱纹、皮肤光照、眼球反光和发丝运动是查看器用着色器和代码实现的，不在 GLB 里。要移植请看 [docs/faces.md](docs/faces.md)。
+
+## 用法三：用自己的肖像做新角色
+
+**先了解代价**：一个角色要约 128 张图（生图加深度、法线、分割），外加一次 3D 重建。这套替代方案是半自动的，出图和重建要你自己完成再放回来。只想要全自动，请用上游的付费服务，见下方上游 README。
+
+肖像要求：正面、中性表情、嘴闭合、双耳和眉毛可见，并且你有权使用。
+
+### 1. 安装
+
+在 Apple 芯片的 Mac 上测过。需要 CPython 3.13、Node.js 和 C++17 编译器。
+
+```sh
+npm ci
+python3.13 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt   # 含 Blender，体积较大
+```
+
+### 2. 先看清单，不产生任何请求
+
+```sh
+python thrum.py create june --image ./portrait.png --fitted --skip-retexture --plan
+```
+
+`june` 是角色 ID，自己取，小写字母开头。
+
+### 3. 反复执行「运行 → 出图 → 放回」
+
+```sh
+# 运行。缺图时会把请求排进队列，然后报 BridgePending 退出。这是正常的，不是故障
+python thrum.py create june --image ./portrait.png --fitted --skip-retexture
+
+# 查看排队的请求：每条有 prompt、参考图路径、像素尺寸和目标路径 dest
+python pipeline/banana.py pending --subject june
+
+# 用任意生图工具按 prompt 和参考图出图，再放回去
+python pipeline/banana.py fulfil sources/june/front.png ./my-front.png --source my-tool
+```
+
+放回后重新运行第一条命令，它会接着往下走，已有的图不会重做。尺寸和请求不一致时会自动缩放。
+
+`pending` 里 `kind` 是 `perception` 的请求（深度、法线、分割），可以这样处理：
+
+- **有 GPU 主机**：运行 `THRUM_GPU_HOST=<ssh 名> python scripts/fleet_perception.py --subject june`，会自动跑完并放回。需要先在那台机器上准备 `/root/thrum-perception/.venv` 和模型权重，路径和模型名见 [`scripts/fleet_perception_remote.py`](scripts/fleet_perception_remote.py) 开头。
+- **口腔、牙齿的分割图**：上面的脚本会跳过，要用生图工具按 prompt 画，放回时加 `--raw-png`。
+
+如果你有 Gemini API key，可以设 `THRUM_IMAGE_PROVIDER=gemini` 和 `GEMINI_API_KEY`，图片会自动生成（付费），不用手工循环。
+
+### 4. 做 3D 重建
+
+基础图齐了以后，流程会停下来等 `sources/june/target.glb`。用 Tripo Studio 做，或者用 [Pixal3D](repro/pixal3d/)：
+
+```sh
+# 本机：准备四视图
+python repro/pixal3d/prep.py sources/june ./views --four
+
+# GPU 主机（实测显存峰值约 26 GB）：先设好 PIXAL3D_REPO、PIXAL3D_WEIGHTS、
+# PIXAL3D_DINOV3、PIXAL3D_TORCH_HOME 四个路径。参数必须是绝对路径
+python run_mv.py /path/to/views /path/to/raw.glb
+
+# 本机：转成流程要求的朝向和格式（另需 pip install trimesh）
+python repro/pixal3d/convert_v2.py raw.glb sources/june/target.glb
+```
+
+然后回到第 3 步继续，直到 `python thrum.py status june` 里没有必需的缺项。
+
+### 5. 构建和查看
+
+图齐以后，构建全程在本地，不联网。`vesd` 在 24 GB 内存的 Mac 上用了约 11 到 16 分钟。
+
+```sh
+python thrum.py rebuild june
+npm run dev -- --port 5189 --strictPort    # 打开 http://127.0.0.1:5189/?c=june&shot=Portrait
+```
+
+成品在 `exports/june/face.glb` 和 `face.blend`。这里用 `rebuild` 而不是 `create`，是因为 `create` 只发布通过全部几何检查的结果，而 `vesd` 就没有全部通过。想看检查结果，运行 `python thrum.py verify june`。
+
+头发是可选的，做法见 [docs/hair.md](docs/hair.md)。
+
+## 已知问题
+
+`vesd` 能用，但**没有通过上游的全部验收**：光头有四项几何检查失败，头发在颞部和耳后仍有瑕疵。完整清单和根因见 [repro/REPORT.md](repro/REPORT.md)。
+
+## 许可
+
+代码是 [MIT](LICENSE)，版权归上游作者及贡献者。生成的图片和模型不在 MIT 范围内，见 [docs/provenance.md](docs/provenance.md)。
+
+---
+
+<details>
+<summary><b>上游 README（英文原文）</b></summary>
 
 # Thrum Characters
 
@@ -163,3 +310,5 @@ The [MIT licence](LICENSE) covers the original implementation. CC0 asset data an
 I can check the fit against the captured views and test how the mesh moves through a set of poses. A single portrait still leaves plenty to interpret, especially the teeth, the back of the head and expressions I haven’t seen. I review those by eye. Hair motion also needs a fresh collision check whenever the outfit or animation changes.
 
 The current export focuses on the head and neck. Full wardrobes and VRM export are outside the current scope.
+
+</details>

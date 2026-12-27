@@ -46,8 +46,11 @@ def registration(face,doc,fit,cage,budget):
     No registration transforms, rounding changes or shape tolerances.
     """
     from vault_mesh import SCALP_BUDGET,refine
+    from capture_lens import lens
+    view=lens(fit)
     def at(count):
         points,indices=refine(fit,cage,count,neutral=True)
+        if view:points=view.points(points)
         return ((points-doc.ground)*doc.scale).astype('<f4'),indices
     actual=geometry(face)
     if actual!=geometry(face,surface=at(budget)):

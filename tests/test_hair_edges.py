@@ -146,14 +146,14 @@ class OcclusionTest(unittest.TestCase):
 
 class ForeheadTest(unittest.TestCase):
     """Mirror agreement in refine_forehead. Portrait sampling is replaced by a table."""
-    def run_refine(self,edges,angles):
+    def run_refine(self,edges,angles,height=64.,**cfg):
         import hair_reconstruction as hr
         n,m=len(angles),200
         b=np.linspace(0.,1.,m)
         p=np.zeros((n,m,3))
-        p[:,:,1]=64.
+        p[:,:,1]=height
         known=(np.arange(m)[None]<np.asarray(edges)[:,None]).astype('f')
-        s=SimpleNamespace(ipd=64.,axes=np.ones(3),cfg={'hairlineMm':1.6},photo={})
+        s=SimpleNamespace(ipd=64.,axes=np.ones(3),cfg={'hairlineMm':1.6,**cfg},photo={})
         with patch.object(hr,'portrait',return_value=(None,np.ones((2,2)),np.zeros(2),1.,'portrait')),\
              patch.object(hr,'front',side_effect=lambda q:q[...,:2]),\
              patch.object(hr,'sample',return_value=known):
@@ -174,6 +174,26 @@ class ForeheadTest(unittest.TestCase):
         skew=np.linspace(-.5,.6,20)
         out=self.run_refine(np.where(skew<0,155,0),skew)
         self.assertGreater(out[0],.72)
+
+    def test_temple_edge_needs_the_recipe(self):
+        # A visible edge 19 mm above the eyes could be a fringe. Only a
+        # recipe for combed-back hair accepts it as the root line.
+        angles=np.r_[np.linspace(-1.1,-.8,15),np.linspace(.8,1.1,15)]
+        edges=np.full(30,190)
+        np.testing.assert_allclose(self.run_refine(edges,angles,19.),.7)
+        out=self.run_refine(edges,angles,19.,temples=1.)
+        self.assertTrue(np.all(out>.9))
+        # The forehead itself is unaffected.
+        middle=np.linspace(-.5,.5,20)
+        np.testing.assert_allclose(self.run_refine(np.full(20,155),middle),
+                                   self.run_refine(np.full(20,155),middle,temples=1.))
+
+    def test_temples_is_absent_by_default(self):
+        from hair_config import settings
+        self.assertNotIn('temples',settings({}))
+        self.assertEqual(settings({'temples':1.})['temples'],1.)
+        for bad in (1.2,-1,True,'auto'):
+            with self.assertRaises(ValueError):settings({'temples':bad})
 
 
 class LayoutTest(unittest.TestCase):

@@ -315,7 +315,10 @@ def boundary(s,d,angles,prior,face=None):
     uncertain=None
     if field is not None:
         detail=ramp(.78,1.04,abs(a))*ramp(1.70,1.50,abs(a))
+        edge=growth.copy()
         growth+=detail*(field-growth)
+        if getattr(s,'temples',None) is not None:
+            growth=np.maximum(growth,s.temples[:,None]*edge)
         # A very pale close-cut study can lose grey hair at the outer
         # forehead. Retain a tapered transition from the concept there.
         contrast=np.mean([row['medianDarkening'] for row in stats])

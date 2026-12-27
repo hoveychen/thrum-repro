@@ -213,21 +213,24 @@ def fair_temple(fit,mesh):
     The aperture, profile and drape passes each seat the temporal lid deeper
     against the globe. Where the eye lies forward of the cheek their sum can
     end in a groove on the temple. Diffuse only the skin outside the lid
-    margin. Every pose carries the same offset.
+    margin, measured from the margin itself: the canthus of a wide eye can
+    reach past any fixed abscissa, and moving either rim would open the
+    closed lids. Every pose carries the same offset.
     """
     strength=float(np.clip(fit.cfg.get('temporalFairing',0.),0.,1.))
     if not strength:return
     from conform import neighbor
-    from base import normals
+    from palpebral import chart
+    from scipy.spatial import cKDTree
     W=neighbor(len(mesh.v),mesh.f)
-    tri=triangles(mesh.f)
     report={}
-    for center,_,_ in fit.eyes:
+    for center,_,rim in fit.eyes:
         sign=1 if center[0]>0 else -1
         x,y,z=((mesh.v-center)*[100.*sign,100.,100.]).T
-        n=normals(mesh.v,tri)
-        # The tarsal lining faces the globe. Leave it and the wet margin alone.
-        outside=ramp(.0,.35,n@np.array([.6*sign,0.,.8]))
+        # Row 0 seals the closed lids and the lashes root near row 6.
+        rings=chart(mesh,rim,center,0)[:7]
+        outside=ramp(.6,2.4,100.*cKDTree(mesh.v[rings[6]]).query(mesh.v)[0])
+        outside[rings.ravel()]=0.
         where=ramp(12.6,16.6,x)*ramp(34.,24.,x)*ramp(15.5,7.,abs(y+.5))*ramp(-16.,-9.,z)*outside
         v=mesh.v.copy()
         for _ in range(90):

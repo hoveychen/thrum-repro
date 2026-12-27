@@ -2,6 +2,7 @@ import sys
 import types
 import unittest
 from pathlib import Path
+from unittest.mock import patch as replaced
 
 import numpy as np
 
@@ -20,6 +21,11 @@ def patch(groove):
     return types.SimpleNamespace(v=np.stack([x,y,z],-1).reshape(-1,3),f=f)
 
 
+def margin(mesh,ring,center,lod):
+    """Lid rows running down the grid, with a canthus 15 mm from the pupil."""
+    return np.arange(N*N).reshape(N,N)[:,14:21].T
+
+
 def fit(strength):
     cfg={} if strength is None else {'temporalFairing':strength}
     return types.SimpleNamespace(cfg=cfg,d=Path('test'),eyes=[(np.array([1.e-6,0.,0.]),None,None)])
@@ -35,13 +41,14 @@ class TemporalFairing(unittest.TestCase):
     def test_fills_the_groove_and_keeps_the_lid_margin(self):
         mesh=patch(.02)
         before=mesh.v.copy()
-        fair_temple(fit(1.),mesh)
+        with replaced('palpebral.chart',margin):fair_temple(fit(1.),mesh)
         clean=patch(0.).v
         row=slice(N//2*N,N//2*N+N)
         self.assertGreater(abs(before[row,2]-clean[row,2]).max(),.018)
         self.assertLess(abs(mesh.v[row,2]-clean[row,2]).max(),.006)
-        margin=before[:,0]<.125
-        np.testing.assert_array_equal(mesh.v[margin],before[margin])
+        rim=margin(mesh,None,None,0).ravel()
+        self.assertGreater(before[rim,0].max(),.126)
+        np.testing.assert_array_equal(mesh.v[rim],before[rim])
 
 
 if __name__=='__main__':

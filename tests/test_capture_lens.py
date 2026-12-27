@@ -41,13 +41,33 @@ class CaptureLens(unittest.TestCase):
         np.testing.assert_allclose(v,self.v,atol=1e-12)
         np.testing.assert_allclose(back,n,atol=1e-12)
 
-    def test_poses_follow_the_same_map(self):
-        delta=np.full_like(self.v,.03)
+    def regional(self):
+        return Lens([0.,16.,.7],.01,1200.,[[.31,16.,.7],[-.31,16.,.7]],[0.,15.3,.85])
+
+    def test_regional_normals_and_undo(self):
+        self.lens=self.regional()
+        self.test_normals_match_finite_differences()
+        n=np.random.default_rng(9).normal(size=self.v.shape);n/=np.linalg.norm(n,axis=1,keepdims=True)
+        v,back=self.lens.undo(self.lens.points(self.v),self.lens.normals(self.v,n))
+        np.testing.assert_allclose(v,self.v,atol=1e-10)
+        np.testing.assert_allclose(back,n,atol=1e-8)
+
+    def test_contacts_survive_a_sum_of_poses(self):
+        """Lids and lips that meet in the fit meet in the export, teeth included."""
+        view=self.regional()
         f=np.array([[0,1,2]])
-        m=Mesh('Face',self.v,f,np.zeros((3,2)),f,'Skin',np.ones((400,1)),{'jawOpen':delta})
-        out=self.lens.mesh(m)
-        np.testing.assert_allclose(out.v+out.shapes['jawOpen'],self.lens.points(self.v+delta))
-        self.assertIs(m.shapes['jawOpen'],delta)
+        def close(name,rest,target,parts=2):
+            step=(target-rest)/parts
+            m=view.mesh(Mesh(name,rest,f,np.zeros((3,2)),f,'Skin',np.ones((len(rest),1)),
+                             {str(i):step for i in range(parts)}))
+            return m.v+sum(m.shapes.values())
+        rng=np.random.default_rng(2)
+        for at,skin,part in (([.31,16.,.7],'Face','Lid margin'),([0.,15.3,.85],'Face','Teeth')):
+            meet=at+rng.uniform(-.05,.05,(40,3))
+            upper=close(skin,meet+[.03,.06,-.05],meet)
+            lower=close(skin,meet+[-.02,-.07,.03],meet)
+            np.testing.assert_allclose(upper,lower,atol=1e-12)
+            np.testing.assert_allclose(close(part,meet+[.01,.02,-.04],meet),lower,atol=1e-12)
 
     def test_off_unless_requested(self):
         fit=types.SimpleNamespace(cfg={},eyes=[([.31,16.,.7],0,0),([-.31,16.,.7],0,0)])

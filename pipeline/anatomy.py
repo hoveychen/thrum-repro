@@ -365,6 +365,7 @@ def head_mesh(fit,shapes,joints,lod=0):
             from cheek_bed import condition
             condition(fit,mesh)
             orbital.drape(fit,mesh)
+            orbital.fair_temple(fit,mesh)
     return mesh
 
 def mouth_interior(fit,shapes,joints,lod,arches=None,skin=None,reference=None):

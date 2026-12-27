@@ -62,6 +62,9 @@ def glb_surface(fit,src,info):
     eye=np.mean([p for p,_,_ in fit.eyes],0)
     s.v=(v[order]-np.array(info['eye']))/meter+eye
     s.normal=unit(n[order])
+    from capture_lens import lens
+    view=lens(fit)
+    if view:s.v,s.normal=view.undo(s.v,s.normal)
     s.cut=fit.identity['registration'].get('cutMm',100*s.cut)*.01
     if np.median(np.linalg.norm(s.v[:s.sample_count]-s.stencil@s.base,axis=1))>.0005:
         raise ValueError('Export scale or vertex correspondence disagrees with calibration')

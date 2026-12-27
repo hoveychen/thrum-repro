@@ -1,6 +1,7 @@
 """Generate aligned texture and reconstruction references from a single portrait."""
 from banana import ROOT,generate,perception
 from portrait_capture import photographic, FRONT
+from restraint import action
 import argparse, concurrent.futures, re
 
 NEUTRAL = """Make a de-lit digital double capture of this exact fictional adult, a single color orthographic reference photo on plain light grey. Preserve their unique face, ears, eye shape, age and exact skin tone, every freckle, scar, facial wrinkle and asymmetry. Remove the scalp hair. Keep eyebrows, eyelashes and any facial hair including stubble, moustache and sideburns below the top of the ears. Preserve areas of bare skin. Remove eyewear, accessories and makeup. Level head at rest, both eyes looking directly forward and open, lips meeting gently, relaxed face. Show the entire head and upper neck only, from just above skull to halfway down neck. No shoulders visible. High-resolution cross-polarized diffuse albedo capture, shadowless frontal flat soft ambient fill from all sides, no directional lighting, specular highlights or cast shadows. Crisp pores, extremely detailed skin microtexture, no retouching, no color grade, no text. Centered symmetrical framing, exactly frontal, extremely long lens."""
@@ -33,6 +34,7 @@ def extract(name,stage):
         'hairmask':(PORTRAIT_MASK,c,'1:1','2K'),
     }
     prompt,ref,ratio,size=jobs[stage]
+    if stage in ('compress','stretch'): prompt=action(d,stage,prompt)
     if stage=='front' and photographic(d): prompt=FRONT
     if stage.endswith('normal') or stage in ('depth','mask','hairmask'): return perception(d/(stage+'.png'),prompt,ref)
     return generate(d/(stage+'.png'),prompt,[ref],ratio,size)

@@ -11,6 +11,7 @@ from studies import publish,catalog
 from tongue import papillae
 from motion import embed_clips
 from portable import portrait
+from capture_lens import lens
 import shutil
 import argparse
 
@@ -71,6 +72,7 @@ def build(name,lods=(0,),rebake=False,folds=False,guide_only=False):
     info={'springs':chains,'subject':public,'eye':((np.mean([eye[0] for eye in fit.eyes],0)-[0,ground,0])*scale).tolist(),
           'ipd':scale*(fit.eyes[0][0][0]-fit.eyes[1][0][0]),'levels':{}}
     info['pupilSpanMm']=fit.cfg.get('pupilSpanMm',62.5)
+    if fit.cfg.get('captureDistanceMm'):info['captureDistanceMm']=fit.cfg['captureDistanceMm']
     if fit.identity:
         from review import fingerprint
         from light_response import capture
@@ -88,7 +90,9 @@ def build(name,lods=(0,),rebake=False,folds=False,guide_only=False):
     # Centre viewer lenses on measured features in exported metres. The
     # camera scales with the actual face and its morph travel at each IPD.
     centre=np.mean([p for p,_,_ in fit.eyes],0)
-    top=(h.v[:,1].max()-centre[1])*scale
+    view=lens(fit)
+    crown=h.v if view is None else view.points(h.v)
+    top=(crown[:,1].max()-centre[1])*scale
     bottom=(fit.v[747,1]-centre[1])*scale
     mouth=(fit.v[474]-centre)*scale
     pitch=info['ipd']/info['pupilSpanMm']
@@ -168,6 +172,8 @@ def build(name,lods=(0,),rebake=False,folds=False,guide_only=False):
                 meshes[0]=refine(fit,levelhead,budget)
                 info['surfaceRefinement']='vault-v4'
                 info['vaultBudget']=budget
+        if view:meshes=[view.mesh(m) for m in meshes]
+        if lod==0:
             portrait(doc,fit,meshes,ROOT/'exports'/name,info,cage=levelhead if fit.identity else None)
         if face_only:
             # The neck section of the full template ends inside a jacket.

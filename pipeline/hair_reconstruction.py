@@ -213,6 +213,16 @@ def refine_forehead(s,d,p,b,prior,angles):
     confidence=ramp(.47,.80,height)*ramp(1.54,1.31,height)
     confidence*=ramp(.44,.16,abs(guess-prior))*ramp(1.27,.88,abs(angles))
     confidence*=ramp(5.,33.,score[rows,samples])
+    # Side studies can disagree with the frontal one about the temples. When
+    # the hair is combed back the portrait shows that edge directly.
+    s.temples=None
+    take=s.cfg.get('temples',0.)
+    if take:
+        s.temples=(take*ramp(0.,.14,height)*ramp(1.54,1.31,height)*ramp(1.36,1.20,abs(angles))*
+                   ramp(5.,33.,score[rows,samples])*ramp(.55,.75,abs(angles))*(guess>prior))
+        s.temples=gaussian_filter1d(s.temples,2.)
+        confidence=np.maximum(confidence,s.temples)
+        s.photo['observedTemples']=int(np.sum(s.temples>.6))
     confidence=gaussian_filter1d(confidence,2.)
     s.photo['observedForehead']=int(np.sum(confidence>.6))
     # Place the first sparse attachments slightly ahead of the fully dark edge.
@@ -225,5 +235,10 @@ def refine_forehead(s,d,p,b,prior,angles):
         # within what the mirrored spoke also supports.
         mirror=delta[::-1]
         bound=np.where(delta*mirror>0,abs(mirror),0.)
+        if s.temples is not None:
+            # Uneven side studies start each temple from a different place, so
+            # equal corrections would leave a notch. Match the edge itself.
+            reach=np.maximum((prior+delta)[::-1]-prior,0.)*(delta>0)
+            bound=np.maximum(bound,s.temples*np.minimum(1.,2*s.temples[::-1])*reach)
         delta=np.clip(delta,-bound,bound)
     return prior+delta

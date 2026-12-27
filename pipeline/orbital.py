@@ -207,6 +207,40 @@ def drape(fit,mesh):
 
 
 
+def fair_temple(fit,mesh):
+    """Relax the shelf left in the skin beside the outer canthus.
+
+    The aperture, profile and drape passes each seat the temporal lid deeper
+    against the globe. Where the eye lies forward of the cheek their sum can
+    end in a groove on the temple. Diffuse only the skin outside the lid
+    margin, measured from the margin itself: the canthus of a wide eye can
+    reach past any fixed abscissa, and moving either rim would open the
+    closed lids. Every pose carries the same offset.
+    """
+    strength=float(np.clip(fit.cfg.get('temporalFairing',0.),0.,1.))
+    if not strength:return
+    from conform import neighbor
+    from palpebral import chart
+    from scipy.spatial import cKDTree
+    W=neighbor(len(mesh.v),mesh.f)
+    report={}
+    for center,_,rim in fit.eyes:
+        sign=1 if center[0]>0 else -1
+        x,y,z=((mesh.v-center)*[100.*sign,100.,100.]).T
+        # Row 0 seals the closed lids and the lashes root near row 6.
+        rings=chart(mesh,rim,center,0)[:7]
+        outside=ramp(.6,2.4,100.*cKDTree(mesh.v[rings[6]]).query(mesh.v)[0])
+        outside[rings.ravel()]=0.
+        where=ramp(12.6,16.6,x)*ramp(34.,24.,x)*ramp(15.5,7.,abs(y+.5))*ramp(-16.,-9.,z)*outside
+        v=mesh.v.copy()
+        for _ in range(90):
+            v+=(.6*strength*where)[:,None]*(W@v-v)
+        move=np.linalg.norm(v-mesh.v,axis=1)
+        mesh.v[:]=v
+        report['Left' if sign>0 else 'Right']=round(float(move.max()*100.),3)
+    print(fit.d.name,'temporal fairing (mm)',report)
+
+
 def separate_lids(mesh):
     """Split only after both sides have contributed their volume pass.
 

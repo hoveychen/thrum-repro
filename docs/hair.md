@@ -138,6 +138,7 @@ A recipe is a partial JSON object. The omitted settings use [these defaults and 
 | `seed`, `guides`, `children` | Random seed, guide count and child budget. Density, spacing and measured flyaways determine the final count. Each child has its own scalp binding. |
 | `cut`, `sides`, `nape` | Retained arc-length fractions. The regional controls multiply the global cut. Reducing the length of a tied style can remove its knot. Choose a loose style to restyle it. |
 | `hairlineMm`, `part`, `tuck` | Hairline height adjustment in mm. The part and tuck control the preset comb. The multiview solve follows the observed flow. Positive X points right in a frontal view. |
+| `temples` | Optional, 0 to 1. Trust the portrait's own hair edge at the temples down to the sideburns when the side studies place it further back. Use it only for hair combed off the face. |
 | `lift`, `curl`, `clump` | Preset lift and curl amplitude, plus child convergence within locks. |
 | `flyaways`, `frizz` | Probability of fine strays and strength of smaller deviations. |
 | `color`, `silver`, `roughness` | With a reference volume, `auto` samples the interior of all four isolated views. A six-digit sRGB hex colour fixes the base. Set `silver` to a fraction from 0 to 1 to control the second pigment. Roughness controls highlight spread. |

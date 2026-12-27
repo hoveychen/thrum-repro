@@ -155,6 +155,7 @@ def dimensions(fit,poses,report,overrides,compact=False):
                 .72,'front front-normal scan/below scan/below-normal')
     add('nose.wingWidth',p[327,0]-p[98,0],'mm',.76,'front.points scan/below')
     add('nose.projectionOffset',0.,'mm',.75,sagittal,True,[-2.,2.])
+    add('nose.tipLift',0.,'mm',.75,sagittal,True,[-4.,4.])
     add('chin.width',p[378,0]-p[149,0],'mm',.67,front+' scan/below')
     add('chin.offsetFromLip',rel[733]-rel[493],'mm',.74,sagittal)
     add('chin.projectionOffset',0.,'mm',.71,sagittal,True,[-3.,3.])
@@ -293,6 +294,10 @@ def neutral(fit):
     v[:,2]+=.01*face*(get('cheeks.padOffset')*np.exp(-((abs(x)-36)/20)**2-((y+26)/16)**2)
           +get('nose.projectionOffset')*np.exp(-(x/13)**2-((y-rel[294,1])/15)**2)
           +get('chin.projectionOffset')*np.exp(-(x/20)**2-((y-rel[733,1])/14)**2))
+    # Rotate the tip and columella about the dorsum. The wings follow less.
+    above=y>rel[294,1]
+    v[:,1]+=.01*get('nose.tipLift')*ramp(rel[294,2]-24,rel[294,2]-6,z)*np.exp(
+        -.5*(x/11)**2-.5*((y-rel[294,1])/np.where(above,15,9))**2)
     m=fit.studies['neutral']['mouth']
     outer,upper,lower,base=np.array(m['lips'])
     seam=(upper+lower)*.5

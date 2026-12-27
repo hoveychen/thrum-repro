@@ -46,8 +46,11 @@ def registration(face,doc,fit,cage,budget):
     No registration transforms, rounding changes or shape tolerances.
     """
     from vault_mesh import SCALP_BUDGET,refine
+    from capture_lens import lens
+    view=lens(fit) if fit is not None else None
     def at(count):
         points,indices=refine(fit,cage,count,neutral=True)
+        if view:points=view.points(points)
         return ((points-doc.ground)*doc.scale).astype('<f4'),indices
     actual=geometry(face)
     if actual!=geometry(face,surface=at(budget)):
@@ -312,7 +315,10 @@ def boundary(s,d,angles,prior,face=None):
     uncertain=None
     if field is not None:
         detail=ramp(.78,1.04,abs(a))*ramp(1.70,1.50,abs(a))
+        edge=growth.copy()
         growth+=detail*(field-growth)
+        if getattr(s,'temples',None) is not None:
+            growth=np.maximum(growth,s.temples[:,None]*edge)
         # A very pale close-cut study can lose grey hair at the outer
         # forehead. Retain a tapered transition from the concept there.
         contrast=np.mean([row['medianDarkening'] for row in stats])

@@ -182,15 +182,16 @@ def bake_head(fit,mesh,out,size=3072,roots=True):
         else:im.resize((1536,1536),Image.Resampling.LANCZOS).save(out/(k+'.png'),compress_level=2)
     print(fit.d.name,'skin bake',size,'tone',tone,'occupancy',round(valid.mean(),3),flush=True)
 
-def iris_balance(pigment):
+def iris_balance(pigment,strength=1.):
     """Keep the red correction for warm irises off green and grey stroma.
 
     Both hazel and green can have a large red/blue difference. Confirm
     the direction with the measured red/green difference before reducing
-    the green channel.
+    the green channel. A grey-green iris photographed in warm light also
+    passes that test. Its recipe can lower `irisWarmth`.
     """
     red,green,blue=np.asarray(pigment,dtype=float)
-    warm=np.clip((red-blue)/30.,0.,1.)*ramp(-4.,2.,red-green)
+    warm=np.clip((red-blue)/30.,0.,1.)*ramp(-4.,2.,red-green)*np.clip(strength,0.,1.)
     return np.float32([1.028,1.009,.966])-warm*np.float32([.034,.122,.191])
 
 
@@ -295,7 +296,7 @@ def iris(fit,out):
             observed=np.median(iris[patch],0)
             gain=np.clip((pigment+1.)*np.float32([1.23,1.26,1.29])/(observed+1.),.78,1.5)
             iris*=1.+.91*(gain-1.)
-            iris*=iris_balance(pigment)
+            iris*=iris_balance(pigment,fit.cfg.get('irisWarmth',1.))
             # Give the limbus a broad pigmented band and irregular edge.
             # The normal map remains on the glossy surface of the cornea.
             border=radius+.012*ring(61)+.006*ring(127)

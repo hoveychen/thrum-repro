@@ -11,11 +11,15 @@ LIMITS = dict(seed=(0, 2**31-1), guides=(500, 4500), children=(4, 36), cut=(.12,
               sides=(.12, 1), nape=(.12, 1), lift=(.4, 1.8), curl=(0, 1.6), part=(-.55, .55),
               tuck=(-1,1), clump=(0, 1), frizz=(0, 2), flyaways=(0, .22), diameterUm=(40, 125),
               hairlineMm=(-17, 12), wind=(0, 1), silver=(0, 1), roughness=(.18, .6))
+# Absent unless a recipe asks for it, so saved recipes keep their exact form.
+# temples: how far to trust the portrait's own hair edge down to the sideburns.
+# Only for hair combed off the face, where the visible edge is the root line.
+OPTIONAL = dict(temples=(0, 1))
 
 
 def settings(values):
-    if not isinstance(values, dict) or set(values) - DEFAULTS.keys():
-        raise ValueError('Expected hair settings. Known fields are '+', '.join(DEFAULTS))
+    if not isinstance(values, dict) or set(values) - DEFAULTS.keys() - OPTIONAL.keys():
+        raise ValueError('Expected hair settings. Known fields are '+', '.join((*DEFAULTS, *OPTIONAL)))
     cfg = {**DEFAULTS, **values}
     if cfg['style'] not in OPTIONS:
         raise ValueError('Unknown hair style')
@@ -29,7 +33,7 @@ def settings(values):
         raise ValueError('Use auto or #RRGGBB for hair color')
     # A hand-picked colour keeps the original single-pigment behaviour.
     if cfg['color']!='auto' and 'silver' not in values:cfg['silver']=0.
-    for key, (lo, hi) in LIMITS.items():
+    for key, (lo, hi) in {**LIMITS, **{k:OPTIONAL[k] for k in OPTIONAL if k in values}}.items():
         value = cfg[key]
         if key=='silver' and value=='auto':continue
         if type(value) not in (int, float) or not lo <= value <= hi:

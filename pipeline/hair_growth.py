@@ -47,7 +47,7 @@ def registration(face,doc,fit,cage,budget):
     """
     from vault_mesh import SCALP_BUDGET,refine
     from capture_lens import lens
-    view=lens(fit)
+    view=lens(fit) if fit is not None else None
     def at(count):
         points,indices=refine(fit,cage,count,neutral=True)
         if view:points=view.points(points)

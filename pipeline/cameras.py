@@ -24,7 +24,9 @@ def framing(fit):
         rec=json.loads(path.read_text())
         if rec.get('version')!=1:raise ValueError('Unknown camera file '+str(path))
         scale=fit.cfg.get('pupilSpanMm',62.5)/rec['pupilSpanMm']
-        return float(rec['widthMm']*.01*scale),np.asarray(rec['originMm'])*(.01*scale)
+        # Origins are relative to the corneal plane in use at calibration.
+        origin=np.asarray(rec['originMm'])-[0.,0.,(fit.cfg.get('eyeDepthMm',0.)-rec.get('eyeDepthMm',0.))/scale]
+        return float(rec['widthMm']*.01*scale),origin*(.01*scale)
     lo,hi=bounds(fit)
     span=hi-lo
     # Keep the crown inside the guide and allow a visible slice of neck.
@@ -80,6 +82,7 @@ def save_cameras(fit,method):
     file=folder/'cameras.json'
     record=dict(version=1,method=method,originMm=np.round(offset*100,6).tolist(),widthMm=round(width*100.,6),
                 pupilSpanMm=fit.cfg.get('pupilSpanMm',62.5),size=2048,views=records)
+    if fit.cfg.get('eyeDepthMm'):record['eyeDepthMm']=fit.cfg['eyeDepthMm']
     file.with_suffix('.tmp').write_text(json.dumps(record,indent=2)+'\n')
     file.with_suffix('.tmp').replace(file)
     return record

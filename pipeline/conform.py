@@ -428,7 +428,9 @@ def conform(name,debug=False,prior=False):
     p=landmarks(d);sc=landmarks(d,'sculpt')
     center,px=camera(p,ipd);s0,ss=camera(sc,ipd)
     zs=np.load(cache/'sculpt.npy')
-    ez=sample(zs,sc[[468,473]]).mean()
+    # Generated sculpts can paint the iris on a flat or sunken eyeball. The
+    # optional offset moves the corneal plane forward from that surface.
+    ez=sample(zs,sc[[468,473]]).mean()+cfg.get('eyeDepthMm',0.)*.01*ss/1860
     ey=v[[6785,6828],1].mean()
     front=v[[6785,6828],2].mean()-.002
     fit=Fit(d,cfg,v,v0,p,center,px,ey,front,[],s0,ss,ez,cache)

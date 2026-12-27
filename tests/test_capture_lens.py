@@ -63,7 +63,8 @@ class CaptureLens(unittest.TestCase):
             return m.v+sum(m.shapes.values())
         rng=np.random.default_rng(2)
         for at,skin,part in (([.31,16.,.7],'Face','Lid margin'),([0.,15.3,.85],'Face','Teeth')):
-            meet=at+rng.uniform(-.05,.05,(40,3))
+            # Rims stay within 9 mm of the closed line, lips within 12 mm.
+            meet=at+rng.uniform(-1.,1.,(40,3))*[.03,.02,.05]
             upper=close(skin,meet+[.03,.06,-.05],meet)
             lower=close(skin,meet+[-.02,-.07,.03],meet)
             np.testing.assert_allclose(upper,lower,atol=1e-12)

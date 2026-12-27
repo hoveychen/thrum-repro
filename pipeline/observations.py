@@ -46,6 +46,18 @@ def profile_curve(mask,x,top):
     y=mask.argmax(0) if top else len(mask)-1-mask[::-1].argmax(0)
     return np.interp(x,np.where(valid)[0],gaussian_filter1d(y[valid].astype(float),3.7))
 
+def without_specks(mask,share=.002):
+    """Drop isolated antialiasing pixels along a gum or enamel border.
+
+    A blend of two other labels can threshold to a lip code. One such pixel
+    below the lip would otherwise become the free margin of its column.
+    """
+    count,ids,stats,_=cv2.connectedComponentsWithStats(mask.astype('B'))
+    if count<3:return mask
+    keep=stats[:,4]>=share*stats[1:,4].max()
+    keep[0]=False
+    return keep[ids]
+
 def measure_cell(mask,box,cell,transform,landmarks,photograph=None,fields=(None,None)):
     # 3-bit palette. Work at the returned mask resolution, including 4K.
     x,y,r,b=cell
@@ -55,7 +67,7 @@ def measure_cell(mask,box,cell,transform,landmarks,photograph=None,fields=(None,
     from oral_labels import front_enamel
     patch=None if photograph is None else photograph[y:b,x:r]
     lab,arch_split=front_enamel(lab,patch,fields,cell)
-    up,lo=lab==1,lab==2
+    up,lo=without_specks(lab==1),without_specks(lab==2)
     valid=up|lo
     repaired=False
     # Some contact sheets return red on *both* vermilions. Recover the

@@ -207,6 +207,37 @@ def drape(fit,mesh):
 
 
 
+def fair_temple(fit,mesh):
+    """Relax the shelf left in the skin beside the outer canthus.
+
+    The aperture, profile and drape passes each seat the temporal lid deeper
+    against the globe. Where the eye lies forward of the cheek their sum can
+    end in a groove on the temple. Diffuse only the skin outside the lid
+    margin. Every pose carries the same offset.
+    """
+    strength=float(np.clip(fit.cfg.get('temporalFairing',0.),0.,1.))
+    if not strength:return
+    from conform import neighbor
+    from base import normals
+    W=neighbor(len(mesh.v),mesh.f)
+    tri=triangles(mesh.f)
+    report={}
+    for center,_,_ in fit.eyes:
+        sign=1 if center[0]>0 else -1
+        x,y,z=((mesh.v-center)*[100.*sign,100.,100.]).T
+        n=normals(mesh.v,tri)
+        # The tarsal lining faces the globe. Leave it and the wet margin alone.
+        outside=ramp(.0,.35,n@np.array([.6*sign,0.,.8]))
+        where=ramp(12.6,16.6,x)*ramp(34.,24.,x)*ramp(15.5,7.,abs(y+.5))*ramp(-16.,-9.,z)*outside
+        v=mesh.v.copy()
+        for _ in range(90):
+            v+=(.6*strength*where)[:,None]*(W@v-v)
+        move=np.linalg.norm(v-mesh.v,axis=1)
+        mesh.v[:]=v
+        report['Left' if sign>0 else 'Right']=round(float(move.max()*100.),3)
+    print(fit.d.name,'temporal fairing (mm)',report)
+
+
 def separate_lids(mesh):
     """Split only after both sides have contributed their volume pass.
 

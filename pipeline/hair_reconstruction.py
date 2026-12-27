@@ -235,5 +235,10 @@ def refine_forehead(s,d,p,b,prior,angles):
         # within what the mirrored spoke also supports.
         mirror=delta[::-1]
         bound=np.where(delta*mirror>0,abs(mirror),0.)
+        if s.temples is not None:
+            # Uneven side studies start each temple from a different place, so
+            # equal corrections would leave a notch. Match the edge itself.
+            reach=np.maximum((prior+delta)[::-1]-prior,0.)*(delta>0)
+            bound=np.maximum(bound,s.temples*np.minimum(1.,2*s.temples[::-1])*reach)
         delta=np.clip(delta,-bound,bound)
     return prior+delta

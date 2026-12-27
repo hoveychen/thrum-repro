@@ -146,7 +146,7 @@ class OcclusionTest(unittest.TestCase):
 
 class ForeheadTest(unittest.TestCase):
     """Mirror agreement in refine_forehead. Portrait sampling is replaced by a table."""
-    def run_refine(self,edges,angles,height=64.,**cfg):
+    def run_refine(self,edges,angles,height=64.,prior=.7,**cfg):
         import hair_reconstruction as hr
         n,m=len(angles),200
         b=np.linspace(0.,1.,m)
@@ -157,7 +157,7 @@ class ForeheadTest(unittest.TestCase):
         with patch.object(hr,'portrait',return_value=(None,np.ones((2,2)),np.zeros(2),1.,'portrait')),\
              patch.object(hr,'front',side_effect=lambda q:q[...,:2]),\
              patch.object(hr,'sample',return_value=known):
-            return hr.refine_forehead(s,None,p,b,np.full(n,.7),angles)
+            return hr.refine_forehead(s,None,p,b,np.broadcast_to(np.asarray(prior,float),n).copy(),angles)
 
     def test_symmetric_correction_is_kept(self):
         angles=np.linspace(-.5,.5,20)
@@ -187,6 +187,14 @@ class ForeheadTest(unittest.TestCase):
         middle=np.linspace(-.5,.5,20)
         np.testing.assert_allclose(self.run_refine(np.full(20,155),middle),
                                    self.run_refine(np.full(20,155),middle,temples=1.))
+
+    def test_uneven_side_studies_do_not_notch_one_temple(self):
+        # The portrait agrees on both sides but one side study starts lower.
+        angles=np.r_[np.linspace(-1.1,-.8,15),np.linspace(.8,1.1,15)]
+        prior=np.where(angles>0,.6,.7)
+        out=self.run_refine(np.full(30,190),angles,19.,prior,temples=1.)
+        np.testing.assert_allclose(out[4:11],out[::-1][4:11],atol=1e-6)
+        self.assertTrue(np.all(out[19:26]>.9))
 
     def test_temples_is_absent_by_default(self):
         from hair_config import settings

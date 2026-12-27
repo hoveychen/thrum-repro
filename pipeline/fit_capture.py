@@ -9,6 +9,7 @@ from PIL import Image
 from banana import ROOT, generate, perception
 from extract import NORMAL, DEPTH, MASK
 from cameras import camera_matrix, project
+from restraint import study
 from capture_set import FRONT, SPEECH, OBLIQUE, PROFILE, EXTRA, CAMERAS, MATERIAL, NEW_SCAN
 
 STUDIES = {
@@ -81,10 +82,10 @@ def capture(d,stage,k):
         if stage!='front':
             refs.append(folder/(k+'.png'))
             text+='Image 3 shows the exact expression to reproduce, viewed from the front. Rotate that expression to match the first image. Remain in the EXACT '+('pure left profile, with one eye visible.' if stage=='profile' else 'three quarter view with nose to the LEFT.')+' '
-        generate(folder/((k if stage=='front' else k+'-'+stage)+'.png'),text+STUDIES[k],refs)
+        generate(folder/((k if stage=='front' else k+'-'+stage)+'.png'),text+study(d,k,STUDIES[k]),refs)
     elif stage=='speech':
         names=SPEECH[:3] if k==0 else SPEECH[3:]
-        desc=' '.join(when+' '+STUDIES[key] for when,key in zip(('LEFT COLUMN.','MIDDLE COLUMN.','RIGHT COLUMN.'),names))
+        desc=' '.join(when+' '+study(d,key,STUDIES[key]) for when,key in zip(('LEFT COLUMN.','MIDDLE COLUMN.','RIGHT COLUMN.'),names))
         generate(folder/f'speech{k}.png',"""A wide contact sheet with exactly THREE equal-width photos side-by-side in one row. Three close front facing photographic frames of exactly the same bald digital double as the first image. Same scale, angle, head position, sharpness, colour, background, natural pores, evenly lit skin and eyes, full face in all three. No borders or letters. The second image is reference for the individual teeth only. Freeze three different phonemes in mid-speech, articulate each sound distinctly with cheeks relaxed and no brow movement. """+desc,[d/'front.png',d/'mouth-study.png'],ratio='21:9',size='4K')
     else: raise KeyError(stage)
 

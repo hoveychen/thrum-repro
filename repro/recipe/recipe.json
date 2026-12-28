@@ -1,6 +1,6 @@
 {
   "faceOnly": true,
-  "name": "Vesd",
+  "name": "Vese",
   "role": "Portrait",
   "frame": "female",
   "ageYears": 34,
@@ -24,6 +24,12 @@
     "lowerEdge": 0.2,
     "jawAngle": 0.31,
     "jawGlide": 1.0,
-    "adjust": {}
-  }
+    "adjust": {"UR3": {"depth": -0.4}}
+  },
+  "expressionRange": "restrained",
+  "uvSource": "registered",
+  "eyeDepthMm": 5.0,
+  "temporalFairing": 1.0,
+  "captureDistanceMm": 1200,
+  "irisWarmth": 0.0
 }

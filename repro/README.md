@@ -48,13 +48,11 @@
 
 ## 文档
 
-以下是开发期间的记录，写于早期试验角色 `vesd`，其中的数字和截图不代表现在的成品。
+以下是开发期间的技术记录，写于早期试验角色 `vesd`，其中的数字不代表现在的成品。
 
-- [REPORT.md](REPORT.md)：总报告，包括各替代方案的效果、版本演进、遗留问题和成本
-- [LOG.md](LOG.md)：逐次尝试的完整日志
 - [CAPTURE-GATE.md](CAPTURE-GATE.md)：两种生图服务的选型对比
 - `findings/`：根因调查。[颅顶尖锥](findings/crown.md)、[修颅顶](findings/crownfix.md)、[咬合](findings/bite.md)、[嘴角暗斑](findings/mouth-corner.md)、[遮挡检查](findings/occlusion.md)、[头发第三轮](findings/hair-round3.md)
-- `reviews/`：独立视觉复审。[光头第三版](reviews/bald-v3.md)、[头发第三轮](reviews/hair-round3.md)
+- `reviews/`：独立视觉复审。[头发第三轮](reviews/hair-round3.md)
 - `recipe/`：输入肖像和早期配方
 - `pixal3d/`：Pixal3D 的输入准备、推理、格式转换和校色脚本
 

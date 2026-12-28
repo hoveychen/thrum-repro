@@ -46,17 +46,10 @@
 
 怎么查看、怎么导入、怎么做新角色，见[首页的使用说明](../README.md)。
 
-## 文档
+## 目录
 
-以下是开发期间的技术记录，写于早期试验角色 `vesd`，其中的数字不代表现在的成品。
-
-- [CAPTURE-GATE.md](CAPTURE-GATE.md)：两种生图服务的选型对比
-- `findings/`：根因调查。[颅顶尖锥](findings/crown.md)、[修颅顶](findings/crownfix.md)、[咬合](findings/bite.md)、[嘴角暗斑](findings/mouth-corner.md)、[遮挡检查](findings/occlusion.md)、[头发第三轮](findings/hair-round3.md)
-- `reviews/`：独立视觉复审。[头发第三轮](reviews/hair-round3.md)
-- `recipe/`：输入肖像和早期配方
-- `pixal3d/`：Pixal3D 的输入准备、推理、格式转换和校色脚本
-
-文档里的 `attempts/`、`review/`、`sources/` 路径指向当时的工作目录，那些过程数据没有收进本仓库。公开前去掉了主机名、本机路径、GPU 调度记录和部分出图重试细节，技术结论未改。
+- `recipe/`：输入肖像和 `vese` 的配方
+- `pixal3d/`：Pixal3D 的输入准备、推理、格式转换和校色脚本，`vese_lut.json` 是 `vese` 用的校色曲线
 
 ## 许可
 

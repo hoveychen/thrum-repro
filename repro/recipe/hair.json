@@ -5,5 +5,6 @@
   "growth": true,
   "seed": 3193,
   "frizz": 0.5,
-  "flyaways": 0.05
+  "flyaways": 0.05,
+  "temples": 1.0
 }

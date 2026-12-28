@@ -2,7 +2,7 @@
 
 从一张正面肖像，做出能实时渲染、能做表情和说话的 3D 人头。
 
-这是 [ryannel/thrum-characters](https://github.com/ryannel/thrum-characters)（MIT）的复现：流程沿用上游，把它依赖的付费服务换成了 gpt-image、Pixal3D 和几个开源视觉模型，并做出了一个完整角色 `vesd`。肖像是 AI 生成的虚构人物。
+这是 [ryannel/thrum-characters](https://github.com/ryannel/thrum-characters)（MIT）的复现：流程沿用上游，把它依赖的付费服务换成了 gpt-image、Pixal3D 和几个开源视觉模型，并做出了一个完整角色 `vese`。肖像是 AI 生成的虚构人物。
 
 *English: a reproduction of ryannel/thrum-characters that turns one portrait into an animated real-time 3D head, using substitute services. The upstream English README is at the bottom of this page.*
 
@@ -10,11 +10,11 @@
 
 | 输入：一张肖像 | 输出：表情 | 输出：说话 |
 |:---:|:---:|:---:|
-| <img src="repro/img/preview-portrait.jpg" width="260" alt="输入肖像"> | <img src="repro/img/preview-reel.webp" width="260" alt="带头发的 vesd 依次做微笑、皱眉、说话、大笑等表情"> | <img src="repro/img/preview-speech.webp" width="260" alt="带头发的 vesd 在说话"> |
+| <img src="repro/img/preview-portrait.jpg" width="260" alt="输入肖像"> | <img src="repro/img/preview-reel.webp" width="260" alt="带头发的 vese 依次做微笑、皱眉、说话、大笑等表情"> | <img src="repro/img/preview-speech.webp" width="260" alt="带头发的 vese 在说话"> |
 
 ![中性、微笑、皱眉、说话、闭眼皱脸、大笑](repro/img/preview-expressions.jpg)
 
-高清视频：[表情](https://github.com/hoveychen/thrum-repro/releases/download/vesd-v1/vesd-hair-reel.mp4) · [说话](https://github.com/hoveychen/thrum-repro/releases/download/vesd-v1/vesd-hair-speech.mp4)。以上都是查看器的实时渲染画面。
+高清视频：[表情](https://github.com/hoveychen/thrum-repro/releases/download/vese-v1/vese-hair-reel.mp4) · [说话](https://github.com/hoveychen/thrum-repro/releases/download/vese-v1/vese-hair-speech.mp4)。以上都是查看器的实时渲染画面。
 
 ## 你想做什么？
 
@@ -32,16 +32,16 @@ git clone https://github.com/hoveychen/thrum-repro.git
 cd thrum-repro
 npm ci
 
-# 下载并解压角色资源（约 195 MB）
-curl -LO https://github.com/hoveychen/thrum-repro/releases/download/vesd-v1/vesd-viewer.zip
-unzip vesd-viewer.zip -d web/public/characters
+# 下载并解压角色资源（约 190 MB）
+curl -LO https://github.com/hoveychen/thrum-repro/releases/download/vese-v1/vese-viewer.zip
+unzip vese-viewer.zip -d web/public/characters
 
 npm run dev -- --port 5189 --strictPort
 ```
 
-打开 <http://127.0.0.1:5189/?c=vesd&shot=Portrait&hair=1>。
+打开 <http://127.0.0.1:5189/?c=vese&shot=Portrait&hair=1>。
 
-![浏览器查看器里的 vesd](repro/img/viewer.jpg)
+![浏览器查看器里的 vese](repro/img/viewer.jpg)
 
 - 右侧 **Motion**：播放微笑、大笑、惊讶、说话等动画。
 - 右侧 **ARKit**：逐个拖动 52 个表情控制。
@@ -52,14 +52,14 @@ npm run dev -- --port 5189 --strictPort
 
 ## 用法二：把模型拿去用
 
-从 [Releases](https://github.com/hoveychen/thrum-repro/releases) 下载：
+从 [Releases](https://github.com/hoveychen/thrum-repro/releases) 的 `vese-v1` 下载：
 
 | 文件 | 用途 |
 |---|---|
 | `face.glb` | 光头。标准 glTF 2.0，不依赖扩展，可导入支持 morph target 的引擎或工具 |
 | `face.blend` | 光头的 Blender 工程（用 Blender 5.3 保存） |
 | `hair.blend` | 带头发的 Blender 工程 |
-| `vesd-viewer.zip` | 查看器资源；头发网格是里面的 `vesd/hair/lod0.glb` 到 `lod2.glb` |
+| `vese-viewer.zip` | 查看器资源；头发网格是里面的 `vese/hair/lod0.glb` 到 `lod2.glb` |
 
 `face.glb` 里有：
 
@@ -135,20 +135,20 @@ python repro/pixal3d/convert_v2.py raw.glb sources/june/target.glb
 
 ### 5. 构建和查看
 
-图齐以后，构建全程在本地，不联网。`vesd` 在 24 GB 内存的 Mac 上用了约 11 到 16 分钟。
+图齐以后，构建全程在本地，不联网。同类角色在 24 GB 内存的 Mac 上用了约 11 到 16 分钟。
 
 ```sh
 python thrum.py rebuild june
 npm run dev -- --port 5189 --strictPort    # 打开 http://127.0.0.1:5189/?c=june&shot=Portrait
 ```
 
-成品在 `exports/june/face.glb` 和 `face.blend`。这里用 `rebuild` 而不是 `create`，是因为 `create` 只发布通过全部几何检查的结果，而 `vesd` 就没有全部通过。想看检查结果，运行 `python thrum.py verify june`。
+成品在 `exports/june/face.glb` 和 `face.blend`。这里用 `rebuild` 而不是 `create`，是因为 `create` 只发布通过全部几何检查的结果，而 `vese` 就没有全部通过。想看检查结果，运行 `python thrum.py verify june`。
 
 头发是可选的，做法见 [docs/hair.md](docs/hair.md)。
 
 ## 已知问题
 
-`vesd` 能用，但**没有通过上游的全部验收**：光头有四项几何检查失败，头发在颞部和耳后仍有瑕疵。完整清单和根因见 [repro/REPORT.md](repro/REPORT.md)。
+`vese` 能用，但**没有通过上游的全部验收**：surface、margins、eyes、occlusion 仍然失败，bite 只在最高精度通过。看得见的差距是：额头比肖像略宽、发际中央偏高，说话时口腔偏暗，发 O 时嘴没有收圆。详情见 [repro/README.md](repro/README.md)。
 
 ## 许可
 
